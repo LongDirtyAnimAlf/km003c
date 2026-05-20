@@ -6,6 +6,8 @@ unit km003c;
 https://nl.aliexpress.com/item/1005005629494532.html?spm=a2g0o.detail.pcDetailTopMoreOtherSeller.1.536fuGv0uGv0Uf&gps-id=pcDetailTopMoreOtherSeller&scm=1007.40050.354490.0&scm_id=1007.40050.354490.0&scm-url=1007.40050.354490.0&pvid=bd142f29-bb8f-4ed4-a2f0-02a1a69a78da&_t=gps-id%3ApcDetailTopMoreOtherSeller%2Cscm-url%3A1007.40050.354490.0%2Cpvid%3Abd142f29-bb8f-4ed4-a2f0-02a1a69a78da%2Ctpp_buckets%3A668%232846%238109%231935&pdp_ext_f=%7B%22order%22%3A%22592%22%2C%22eval%22%3A%221%22%2C%22sceneId%22%3A%2230050%22%2C%22fromPage%22%3A%22recommend%22%7D&pdp_npi=6%40dis%21EUR%2188.36%2170.69%21%21%21689.24%21551.41%21%402103847817775523398318245e1e11%2112000033809720257%21rec%21NL%21%21ABXZ%211%210%21n_tag%3A-29910%3Bd%3A19b16f31%3Bm03_new_user%3A-29895&utparam-url=scene%3ApcDetailTopMoreOtherSeller%7Cquery_from%3A%7Cx_object_id%3A1005005629494532%7C_p_origin_prod%3A
 
 
+https://github.com/okhsunrog/km003c-protocol-research
+
 
 https://github.com/nevetssf/powerz/blob/master/src/powerz/device/protocol.py
 
@@ -185,28 +187,34 @@ type
   TKM003CEventHeader = bitpacked record
       case integer of
           1 : (
-               PDData : packed record
-                 Size        : TByteData;
-                 TimeStamp   : TDWordData;
-                 SOP         : byte;
+               EventType : record
+                 EventType    : T1BITS;  // If this bit is set, we seem to have a valid USB-C PD data packet. So, 0=normal event, 1=PD
+                 Direction    : T1BITS;  // This bit seems to indicate the direction of the data. So, 0=in, 1=out
+                 Reserved0    : T46BITS;
                end;
           );
           2 : (
-               EventData : packed record
-                 Marker      : byte; // 0x45
-                 TimeStamp   : packed array [0..2] of byte; // ~40ms/tick
-                 Reserved    : byte;
-                 EventCode   : byte; // 0x21 - Connect (33 decimal) ; 0x22 - Disconnect (34 decimal)
+               EventData : record
+                 Reserved0    : T8BITS;
+                 TimeStamp    : T24BITS;
+                 Reserved1    : T8BITS;
+                 EventCode    : T8BITS;
                end;
           );
           3 : (
+               PDData : record
+                 Reserved     : T2BITS;
+                 Size         : T6BITS;
+                 TimeStamp    : T32BITS;
+                 SOPType      : T8BITS;
+               end;
+          );
+          4 : (
                Bytes         : packed array[0..5] of byte;
           );
   end;
 
   TKM003CSensorData = packed record
-    header             : TKM003CMsgHeader;
-    header_ext         : TKM003CMsgHeader;
     V_bus              : dword;
     I_bus              : dword;
     V_bus_avg          : dword;
@@ -227,8 +235,6 @@ type
   end;
 
   TKM003CSettingsData = packed record
-    header                  : TKM003CMsgHeader;
-    header_ext              : TKM003CMsgHeader;
     flags                   : dword;
     reserved01              : dword;
     sample_interval         : word; // in us

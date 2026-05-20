@@ -795,12 +795,13 @@ Var Devices : TLibUsbDeviceArray;
 Begin
   // find device with AVID and aPID
   Devices := AContext.FindDevices(AVID,APID,0);
-  if Length(Devices) = 0 then
-    raise ELibUsb.CreateFmt(Integer(LIBUSB_ERROR_NO_DEVICE),'Couldn''t find or open device %.4x:%.4x',[AVID,APID]);
+  //if Length(Devices) = 0 then
+  //  raise ELibUsb.CreateFmt(Integer(LIBUSB_ERROR_NO_DEVICE),'Couldn''t find or open device %.4x:%.4x',[AVID,APID]);
   if Length(Devices) > 1 then
     WriteLn(Format('Warning: found %d devices with %.4x:%.4x, using the first in our list',[Length(Devices),AVID,APID]));
   // use "standard" constructor
-  Create(AContext,Devices[0]);
+  if Length(Devices) > 0 then
+    Create(AContext,Devices[0]);
 End;
 
 Destructor TLibUsbDevice.Destroy;

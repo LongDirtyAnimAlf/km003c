@@ -1,11 +1,11 @@
 object PowerbankMainForm: TPowerbankMainForm
-  Left = 195
-  Height = 750
-  Top = 86
-  Width = 1493
+  Left = 141
+  Height = 884
+  Top = 74
+  Width = 1492
   Caption = 'CONSULAB Powerbank Tester V1.2'
-  ClientHeight = 750
-  ClientWidth = 1493
+  ClientHeight = 884
+  ClientWidth = 1492
   LCLVersion = '4.6.0.0'
   OnClose = FormClose
   OnCreate = FormCreate
@@ -168,14 +168,14 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideTop.Control = Owner
     AnchorSideBottom.Side = asrBottom
     Left = 152
-    Height = 219
+    Height = 194
     Top = 8
     Width = 172
     AutoSize = True
     BorderSpacing.Left = 8
     BorderSpacing.Top = 8
     Caption = 'Power Status'
-    ClientHeight = 199
+    ClientHeight = 174
     ClientWidth = 168
     TabOrder = 1
     object editPowerStatusUSBCurrent: TEdit
@@ -209,22 +209,6 @@ object PowerbankMainForm: TPowerbankMainForm
       BorderSpacing.Top = 4
       ReadOnly = True
       TabOrder = 1
-    end
-    object btnHardReset: TButton
-      AnchorSideLeft.Control = dgFlags
-      AnchorSideTop.Control = dgFlags
-      AnchorSideTop.Side = asrBottom
-      AnchorSideRight.Control = dgFlags
-      AnchorSideRight.Side = asrBottom
-      AnchorSideBottom.Side = asrBottom
-      Left = 4
-      Height = 21
-      Top = 178
-      Width = 160
-      Anchors = [akTop, akLeft, akRight]
-      BorderSpacing.Top = 4
-      Caption = 'Reset'
-      TabOrder = 2
     end
     object dgFlags: TDrawGrid
       AnchorSideLeft.Control = editPowerStatusUSBContract
@@ -288,7 +272,7 @@ object PowerbankMainForm: TPowerbankMainForm
       ParentFont = False
       ScrollBars = ssNone
       TabAdvance = aaNone
-      TabOrder = 3
+      TabOrder = 2
       TitleStyle = tsNative
       OnDrawCell = dgFlagsDrawCell
       OnGetCheckboxState = dgFlagsGetCheckboxState
@@ -308,9 +292,9 @@ object PowerbankMainForm: TPowerbankMainForm
     TabOrder = 2
   end
   object btnVDMDiscoIndent: TButton
-    Left = 24
+    Left = 16
     Height = 25
-    Top = 304
+    Top = 296
     Width = 121
     AutoSize = True
     Caption = 'Discover Indentity'
@@ -332,18 +316,18 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideBottom.Control = Owner
     AnchorSideBottom.Side = asrBottom
     Left = 8
-    Height = 334
+    Height = 468
     Top = 408
-    Width = 1277
-    ActivePage = TabSheet2
+    Width = 1272
+    ActivePage = TabSheet4
     Anchors = [akTop, akLeft, akRight, akBottom]
     BorderSpacing.Around = 8
-    TabIndex = 1
+    TabIndex = 2
     TabOrder = 4
     object TabSheet1: TTabSheet
-      Caption = 'TabSheet1'
-      ClientHeight = 306
-      ClientWidth = 1269
+      Caption = 'PD details'
+      ClientHeight = 440
+      ClientWidth = 1264
       object GroupBattery: TGroupBox
         AnchorSideLeft.Control = TabSheet1
         AnchorSideTop.Control = TabSheet1
@@ -704,85 +688,15 @@ object PowerbankMainForm: TPowerbankMainForm
         end
       end
     end
-    object TabSheet2: TTabSheet
-      Caption = 'TabSheet2'
-      ClientHeight = 306
-      ClientWidth = 1269
-      object GroupLogs: TGroupBox
-        Left = 216
-        Height = 298
-        Top = 0
-        Width = 1045
-        Align = alClient
-        Anchors = []
-        BorderSpacing.Left = 8
-        BorderSpacing.Right = 8
-        BorderSpacing.Bottom = 8
-        Caption = 'USB logs'
-        ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
-        ChildSizing.EnlargeVertical = crsHomogenousChildResize
-        ChildSizing.ShrinkHorizontal = crsHomogenousChildResize
-        ChildSizing.ShrinkVertical = crsHomogenousChildResize
-        ChildSizing.Layout = cclLeftToRightThenTopToBottom
-        ChildSizing.ControlsPerLine = 3
-        ClientHeight = 278
-        ClientWidth = 1041
-        TabOrder = 0
-        object USBComLog: TMemo
-          AnchorSideBottom.Side = asrBottom
-          Left = 0
-          Height = 278
-          Top = 0
-          Width = 347
-          ScrollBars = ssAutoVertical
-          TabOrder = 0
-        end
-        object USBDetailsLog: TMemo
-          AnchorSideRight.Side = asrBottom
-          AnchorSideBottom.Side = asrBottom
-          Left = 347
-          Height = 278
-          Top = 0
-          Width = 347
-          ScrollBars = ssAutoVertical
-          TabOrder = 1
-        end
-        object USBDebugLog: TMemo
-          AnchorSideBottom.Side = asrBottom
-          Left = 694
-          Height = 278
-          Top = 0
-          Width = 347
-          ScrollBars = ssAutoVertical
-          TabOrder = 2
-        end
-      end
-      object ListBox1: TListBox
-        Left = 4
-        Height = 290
-        Top = 8
-        Width = 204
-        Align = alLeft
-        BorderSpacing.Left = 4
-        BorderSpacing.Top = 8
-        BorderSpacing.Right = 4
-        BorderSpacing.Bottom = 8
-        ItemHeight = 0
-        PopupMenu = PopupPDMessages
-        Style = lbOwnerDrawFixed
-        TabOrder = 1
-        OnDrawItem = ListBox1DrawItem
-      end
-    end
     object TabSheet3: TTabSheet
-      Caption = 'TabSheet3'
-      ClientHeight = 306
-      ClientWidth = 1269
+      Caption = 'PD messages'
+      ClientHeight = 440
+      ClientWidth = 1264
       object ListView1: TListView
         Left = 0
-        Height = 306
+        Height = 440
         Top = 0
-        Width = 1269
+        Width = 1264
         Align = alClient
         AutoSort = False
         AutoWidthLastColumn = True
@@ -799,7 +713,7 @@ object PowerbankMainForm: TPowerbankMainForm
           end        
           item
             Caption = 'PD Data'
-            Width = 915
+            Width = 910
           end>
         ColumnClick = False
         Font.CharSet = ANSI_CHARSET
@@ -820,6 +734,573 @@ object PowerbankMainForm: TPowerbankMainForm
         ViewStyle = vsReport
         OnCustomDrawItem = ListView1CustomDrawItem
         OnKeyDown = ListView1KeyDown
+      end
+    end
+    object TabSheet4: TTabSheet
+      Caption = 'Events'
+      ClientHeight = 440
+      ClientWidth = 1264
+      inline CommandOutputScreen: TSynEdit
+        Left = 0
+        Height = 440
+        Top = 0
+        Width = 1264
+        Align = alClient
+        Constraints.MinHeight = 80
+        Constraints.MinWidth = 120
+        Color = clBlack
+        Font.CharSet = ANSI_CHARSET
+        Font.Color = clLime
+        Font.Height = -13
+        Font.Name = 'Monospace'
+        Font.Pitch = fpFixed
+        Font.Quality = fqCleartype
+        Font.Style = [fsBold]
+        ParentColor = False
+        ParentFont = False
+        PopupMenu = PopupPDMessages
+        TabOrder = 0
+        OnMouseWheel = CommandOutputScreenMouseWheel
+        Gutter.AutoSize = False
+        Gutter.Visible = False
+        Gutter.Width = 55
+        Gutter.MouseActions = <>
+        RightGutter.AutoSize = False
+        RightGutter.Visible = False
+        RightGutter.Width = 0
+        RightGutter.MouseActions = <>
+        HideSelection = True
+        InsertCaret = ctBlock
+        InsertMode = False
+        Keystrokes = <        
+          item
+            Command = ecUp
+            ShortCut = 38
+          end        
+          item
+            Command = ecSelUp
+            ShortCut = 8230
+          end        
+          item
+            Command = ecScrollUp
+            ShortCut = 16422
+          end        
+          item
+            Command = ecDown
+            ShortCut = 40
+          end        
+          item
+            Command = ecSelDown
+            ShortCut = 8232
+          end        
+          item
+            Command = ecScrollDown
+            ShortCut = 16424
+          end        
+          item
+            Command = ecLeft
+            ShortCut = 37
+          end        
+          item
+            Command = ecSelLeft
+            ShortCut = 8229
+          end        
+          item
+            Command = ecWordLeft
+            ShortCut = 16421
+          end        
+          item
+            Command = ecSelWordLeft
+            ShortCut = 24613
+          end        
+          item
+            Command = ecRight
+            ShortCut = 39
+          end        
+          item
+            Command = ecSelRight
+            ShortCut = 8231
+          end        
+          item
+            Command = ecWordRight
+            ShortCut = 16423
+          end        
+          item
+            Command = ecSelWordRight
+            ShortCut = 24615
+          end        
+          item
+            Command = ecPageDown
+            ShortCut = 34
+          end        
+          item
+            Command = ecSelPageDown
+            ShortCut = 8226
+          end        
+          item
+            Command = ecPageBottom
+            ShortCut = 16418
+          end        
+          item
+            Command = ecSelPageBottom
+            ShortCut = 24610
+          end        
+          item
+            Command = ecPageUp
+            ShortCut = 33
+          end        
+          item
+            Command = ecSelPageUp
+            ShortCut = 8225
+          end        
+          item
+            Command = ecPageTop
+            ShortCut = 16417
+          end        
+          item
+            Command = ecSelPageTop
+            ShortCut = 24609
+          end        
+          item
+            Command = ecLineStart
+            ShortCut = 36
+          end        
+          item
+            Command = ecSelLineStart
+            ShortCut = 8228
+          end        
+          item
+            Command = ecEditorTop
+            ShortCut = 16420
+          end        
+          item
+            Command = ecSelEditorTop
+            ShortCut = 24612
+          end        
+          item
+            Command = ecLineEnd
+            ShortCut = 35
+          end        
+          item
+            Command = ecSelLineEnd
+            ShortCut = 8227
+          end        
+          item
+            Command = ecEditorBottom
+            ShortCut = 16419
+          end        
+          item
+            Command = ecSelEditorBottom
+            ShortCut = 24611
+          end        
+          item
+            Command = ecToggleMode
+            ShortCut = 45
+          end        
+          item
+            Command = ecCopy
+            ShortCut = 16429
+          end        
+          item
+            Command = ecPaste
+            ShortCut = 8237
+          end        
+          item
+            Command = ecDeleteChar
+            ShortCut = 46
+          end        
+          item
+            Command = ecCut
+            ShortCut = 8238
+          end        
+          item
+            Command = ecDeleteLastChar
+            ShortCut = 8
+          end        
+          item
+            Command = ecDeleteLastChar
+            ShortCut = 8200
+          end        
+          item
+            Command = ecDeleteLastWord
+            ShortCut = 16392
+          end        
+          item
+            Command = ecUndo
+            ShortCut = 32776
+          end        
+          item
+            Command = ecRedo
+            ShortCut = 40968
+          end        
+          item
+            Command = ecLineBreak
+            ShortCut = 13
+          end        
+          item
+            Command = ecSelectAll
+            ShortCut = 16449
+          end        
+          item
+            Command = ecCopy
+            ShortCut = 16451
+          end        
+          item
+            Command = ecBlockIndent
+            ShortCut = 24649
+          end        
+          item
+            Command = ecLineBreak
+            ShortCut = 16461
+          end        
+          item
+            Command = ecInsertLine
+            ShortCut = 16462
+          end        
+          item
+            Command = ecDeleteWord
+            ShortCut = 16468
+          end        
+          item
+            Command = ecBlockUnindent
+            ShortCut = 24661
+          end        
+          item
+            Command = ecPaste
+            ShortCut = 16470
+          end        
+          item
+            Command = ecCut
+            ShortCut = 16472
+          end        
+          item
+            Command = ecDeleteLine
+            ShortCut = 16473
+          end        
+          item
+            Command = ecDeleteEOL
+            ShortCut = 24665
+          end        
+          item
+            Command = ecUndo
+            ShortCut = 16474
+          end        
+          item
+            Command = ecRedo
+            ShortCut = 24666
+          end        
+          item
+            Command = ecGotoMarker0
+            ShortCut = 16432
+          end        
+          item
+            Command = ecGotoMarker1
+            ShortCut = 16433
+          end        
+          item
+            Command = ecGotoMarker2
+            ShortCut = 16434
+          end        
+          item
+            Command = ecGotoMarker3
+            ShortCut = 16435
+          end        
+          item
+            Command = ecGotoMarker4
+            ShortCut = 16436
+          end        
+          item
+            Command = ecGotoMarker5
+            ShortCut = 16437
+          end        
+          item
+            Command = ecGotoMarker6
+            ShortCut = 16438
+          end        
+          item
+            Command = ecGotoMarker7
+            ShortCut = 16439
+          end        
+          item
+            Command = ecGotoMarker8
+            ShortCut = 16440
+          end        
+          item
+            Command = ecGotoMarker9
+            ShortCut = 16441
+          end        
+          item
+            Command = ecSetMarker0
+            ShortCut = 24624
+          end        
+          item
+            Command = ecSetMarker1
+            ShortCut = 24625
+          end        
+          item
+            Command = ecSetMarker2
+            ShortCut = 24626
+          end        
+          item
+            Command = ecSetMarker3
+            ShortCut = 24627
+          end        
+          item
+            Command = ecSetMarker4
+            ShortCut = 24628
+          end        
+          item
+            Command = ecSetMarker5
+            ShortCut = 24629
+          end        
+          item
+            Command = ecSetMarker6
+            ShortCut = 24630
+          end        
+          item
+            Command = ecSetMarker7
+            ShortCut = 24631
+          end        
+          item
+            Command = ecSetMarker8
+            ShortCut = 24632
+          end        
+          item
+            Command = ecSetMarker9
+            ShortCut = 24633
+          end        
+          item
+            Command = EcFoldLevel1
+            ShortCut = 41009
+          end        
+          item
+            Command = EcFoldLevel2
+            ShortCut = 41010
+          end        
+          item
+            Command = EcFoldLevel3
+            ShortCut = 41011
+          end        
+          item
+            Command = EcFoldLevel4
+            ShortCut = 41012
+          end        
+          item
+            Command = EcFoldLevel5
+            ShortCut = 41013
+          end        
+          item
+            Command = EcFoldLevel6
+            ShortCut = 41014
+          end        
+          item
+            Command = EcFoldLevel7
+            ShortCut = 41015
+          end        
+          item
+            Command = EcFoldLevel8
+            ShortCut = 41016
+          end        
+          item
+            Command = EcFoldLevel9
+            ShortCut = 41017
+          end        
+          item
+            Command = EcFoldLevel0
+            ShortCut = 41008
+          end        
+          item
+            Command = EcFoldCurrent
+            ShortCut = 41005
+          end        
+          item
+            Command = EcUnFoldCurrent
+            ShortCut = 41003
+          end        
+          item
+            Command = EcToggleMarkupWord
+            ShortCut = 32845
+          end        
+          item
+            Command = ecNormalSelect
+            ShortCut = 24654
+          end        
+          item
+            Command = ecColumnSelect
+            ShortCut = 24643
+          end        
+          item
+            Command = ecLineSelect
+            ShortCut = 24652
+          end        
+          item
+            Command = ecTab
+            ShortCut = 9
+          end        
+          item
+            Command = ecShiftTab
+            ShortCut = 8201
+          end        
+          item
+            Command = ecMatchBracket
+            ShortCut = 24642
+          end        
+          item
+            Command = ecColSelUp
+            ShortCut = 40998
+          end        
+          item
+            Command = ecColSelDown
+            ShortCut = 41000
+          end        
+          item
+            Command = ecColSelLeft
+            ShortCut = 40997
+          end        
+          item
+            Command = ecColSelRight
+            ShortCut = 40999
+          end        
+          item
+            Command = ecColSelPageDown
+            ShortCut = 40994
+          end        
+          item
+            Command = ecColSelPageBottom
+            ShortCut = 57378
+          end        
+          item
+            Command = ecColSelPageUp
+            ShortCut = 40993
+          end        
+          item
+            Command = ecColSelPageTop
+            ShortCut = 57377
+          end        
+          item
+            Command = ecColSelLineStart
+            ShortCut = 40996
+          end        
+          item
+            Command = ecColSelLineEnd
+            ShortCut = 40995
+          end        
+          item
+            Command = ecColSelEditorTop
+            ShortCut = 57380
+          end        
+          item
+            Command = ecColSelEditorBottom
+            ShortCut = 57379
+          end>
+        MouseActions = <>
+        MouseTextActions = <>
+        MouseSelActions = <>
+        MaxLeftChar = 8096
+        MaxUndo = 0
+        Options = [eoHideRightMargin, eoNoCaret, eoShowSpecialChars]
+        Options2 = []
+        VisibleSpecialChars = []
+        ReadOnly = True
+        RightEdge = 8096
+        RightEdgeColor = clNone
+        SelectedColor.BackPriority = 50
+        SelectedColor.ForePriority = 50
+        SelectedColor.FramePriority = 50
+        SelectedColor.BoldPriority = 50
+        SelectedColor.ItalicPriority = 50
+        SelectedColor.UnderlinePriority = 50
+        SelectedColor.StrikeOutPriority = 50
+        IncrementColor.Background = clNone
+        IncrementColor.Foreground = clNone
+        HighlightAllColor.Background = clNone
+        HighlightAllColor.Foreground = clNone
+        BracketHighlightStyle = sbhsBoth
+        BracketMatchColor.Background = clNone
+        BracketMatchColor.Foreground = clNone
+        BracketMatchColor.Style = [fsBold]
+        FoldedCodeColor.Background = clNone
+        FoldedCodeColor.Foreground = clNone
+        FoldedCodeColor.FrameColor = clGray
+        FoldedCodeColor.FrameEdges = sfeNone
+        MouseLinkColor.Background = clNone
+        MouseLinkColor.Foreground = clBlue
+        LineHighlightColor.Background = clNone
+        LineHighlightColor.Foreground = clNone
+        LineHighlightColor.FrameEdges = sfeNone
+        OnSpecialLineMarkup = CommandOutputScreenSpecialLineMarkup
+        inline SynLeftGutterPartList1: TSynGutterPartList
+        end
+      end
+    end
+    object TabSheet2: TTabSheet
+      Caption = 'PD debug'
+      ClientHeight = 440
+      ClientWidth = 1264
+      object GroupLogs: TGroupBox
+        Left = 216
+        Height = 432
+        Top = 0
+        Width = 1040
+        Align = alClient
+        Anchors = []
+        BorderSpacing.Left = 8
+        BorderSpacing.Right = 8
+        BorderSpacing.Bottom = 8
+        Caption = 'USB logs'
+        ChildSizing.EnlargeHorizontal = crsHomogenousChildResize
+        ChildSizing.EnlargeVertical = crsHomogenousChildResize
+        ChildSizing.ShrinkHorizontal = crsHomogenousChildResize
+        ChildSizing.ShrinkVertical = crsHomogenousChildResize
+        ChildSizing.Layout = cclLeftToRightThenTopToBottom
+        ChildSizing.ControlsPerLine = 3
+        ClientHeight = 412
+        ClientWidth = 1036
+        TabOrder = 0
+        object USBComLog: TMemo
+          AnchorSideBottom.Side = asrBottom
+          Left = 0
+          Height = 412
+          Top = 0
+          Width = 345
+          ScrollBars = ssAutoVertical
+          TabOrder = 0
+        end
+        object USBDetailsLog: TMemo
+          AnchorSideRight.Side = asrBottom
+          AnchorSideBottom.Side = asrBottom
+          Left = 345
+          Height = 412
+          Top = 0
+          Width = 346
+          ScrollBars = ssAutoVertical
+          TabOrder = 1
+        end
+        object USBDebugLog: TMemo
+          AnchorSideBottom.Side = asrBottom
+          Left = 691
+          Height = 412
+          Top = 0
+          Width = 345
+          ScrollBars = ssAutoVertical
+          TabOrder = 2
+        end
+      end
+      object ListBox1: TListBox
+        Left = 4
+        Height = 424
+        Top = 8
+        Width = 204
+        Align = alLeft
+        BorderSpacing.Left = 4
+        BorderSpacing.Top = 8
+        BorderSpacing.Right = 4
+        BorderSpacing.Bottom = 8
+        ItemHeight = 0
+        PopupMenu = PopupPDMessages
+        Style = lbOwnerDrawFixed
+        TabOrder = 1
+        OnDrawItem = ListBox1DrawItem
       end
     end
   end
@@ -929,19 +1410,18 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideBottom.Control = grpPDOs
     AnchorSideBottom.Side = asrBottom
     Left = 842
-    Height = 126
-    Top = 274
+    Height = 128
+    Top = 272
     Width = 502
     Anchors = [akTop, akLeft, akRight, akBottom]
-    BorderSpacing.Top = 2
     Caption = 'Realtime Power Data'
     TabOrder = 6
     OnResize = grpVADataResize
   end
   object btnGetSourceInfo: TButton
-    Left = 152
+    Left = 176
     Height = 25
-    Top = 247
+    Top = 312
     Width = 107
     AutoSize = True
     Caption = 'Get Source Info'
@@ -956,21 +1436,22 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideRight.Side = asrBottom
     AnchorSideBottom.Control = PageControl1
     AnchorSideBottom.Side = asrBottom
-    Left = 1293
+    Left = 1288
     Height = 288
     Top = 408
     Width = 200
     Anchors = [akTop, akRight]
     BorderSpacing.Left = 4
+    BorderSpacing.Right = 4
     Caption = 'Control Line Voltages'
     Constraints.MinHeight = 270
     Constraints.MinWidth = 200
     TabOrder = 8
   end
   object btnRcvRemoteEPRSource: TButton
-    Left = 192
+    Left = 184
     Height = 20
-    Top = 320
+    Top = 280
     Width = 90
     Caption = 'EPR Source'
     TabOrder = 9
@@ -1134,9 +1615,9 @@ object PowerbankMainForm: TPowerbankMainForm
     end
   end
   object btnPDMEPR: TButton
-    Left = 176
+    Left = 168
     Height = 21
-    Top = 280
+    Top = 251
     Width = 80
     Caption = 'PDM set EPR'
     TabOrder = 11
@@ -1149,7 +1630,7 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideBottom.Side = asrBottom
     Left = 8
     Height = 27
-    Top = 200
+    Top = 175
     Width = 0
     Anchors = [akLeft, akRight, akBottom]
     BorderSpacing.Top = 8
@@ -1172,8 +1653,8 @@ object PowerbankMainForm: TPowerbankMainForm
     Top = 96
   end
   object PopupPDMessages: TPopupMenu
-    Left = 56
-    Top = 488
+    Left = 72
+    Top = 336
     object HidePDGoodCRC: TMenuItem
       AutoCheck = True
       Caption = 'Hide GoodCRC'

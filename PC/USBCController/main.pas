@@ -10,6 +10,7 @@ uses
   {$endif}
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   Grids, Buttons, ComCtrls, ValEdit, Menus, TAGraph, TASeries, Types,
+  SynEdit, SynEditMiscClasses,
   libusb,
   libusboop,
   fptimernew,
@@ -20,12 +21,6 @@ uses
   lazserial;
 
 type
-  TTestType = record
-    Name:string;
-    Current:word;
-    Voltage:word;
-  end;
-
   TMyUSB = class(TUSB)
   public
     function CheckVendorProduct(const VID,PID:word):boolean;override;
@@ -46,13 +41,13 @@ type
     btnKC003CEnterCommandMode: TButton;
     btnRcvRemoteSinkExt: TButton;
     btnRcvRemoteSourceExt: TButton;
-    btnHardReset: TButton;
     btnVDMDiscoIndent: TButton;
     btnVDMDiscoSVID: TButton;
     btnGetSourceInfo: TButton;
     btnRcvRemoteEPRSource: TButton;
     btnPDMEPR: TButton;
     cmboSerialPorts: TComboBox;
+    CommandOutputScreen: TSynEdit;
     dgFlags: TDrawGrid;
     GroupBattery: TGroupBox;
     grpEPRPDOs: TGroupBox;
@@ -79,6 +74,7 @@ type
     SinkPDODrawGrid: TDrawGrid;
     SinkEPRPDODrawGrid: TDrawGrid;
     TabSheet3: TTabSheet;
+    TabSheet4: TTabSheet;
     PageControl1: TPageControl;
     TabSheet1: TTabSheet;
     TabSheet2: TTabSheet;
@@ -131,6 +127,11 @@ type
     procedure FormCreate({%H-}Sender: TObject);
     procedure FormClose(Sender: TObject; var CloseAction: TCloseAction);
     procedure FormDestroy(Sender: TObject);
+
+    procedure CommandOutputScreenMouseWheel(Sender: TObject; Shift: TShiftState;
+      WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
+    procedure CommandOutputScreenSpecialLineMarkup(Sender: TObject; Line: integer;
+      var Special: boolean; Markup: TSynSelectedColor);
   private
     LocalFS             : TFormatSettings;
 
@@ -186,6 +187,8 @@ type
     function ProcessDataMessageGUI(aMSG:TUSBPD_DATAMSG):boolean;
     function ProcessExtendedMessageGUI(aMSG:TUSBPD_EXTENDEDMSG):boolean;
 
+    function SendKM003CCommand(const KM003CCommand: word; Results: PByteArray; IncludeHeaderData:boolean=false):boolean;
+
     procedure Connect(Sender: TObject);
     procedure DisConnect({%H-}Sender: TObject);
 
@@ -193,6 +196,8 @@ type
     procedure CheckTimerTimer({%H-}Sender: TObject);
 
     procedure KM003CStartCommandMode(em:byte);
+
+    procedure AddMessage(const aMessage:string);
 
     procedure ProcessPDMessage(
       const SOPTYPE               : TUSBPD_SOPTYPE;
@@ -220,6 +225,7 @@ uses
   TAChartAxisUtils,
   TypInfo,
   IniFiles,
+  StrUtils,
   DateUtils,
   Clipbrd,
   LCLType,
@@ -250,20 +256,14 @@ end;
 function TMyUSB.CheckVendorProduct(const VID,PID:word):boolean;
 begin
   // Allow all devices for testing !!
-  result:=((VID=$5FC9) AND (PID=$0063));
   //result:=true;
+  result:=((VID=DevVID) AND (PID=DevPID));
 end;
 
 { TPowerbankMainForm }
 
 procedure TPowerbankMainForm.FormCreate(Sender: TObject);
 var
-  bt      : TButton;
-  Rect    : TRect;
-  aGrid   : TStringGrid;
-  index   : Integer;
-  ACol    : Integer;
-  ARow    : Integer;
   Ini     : TIniFile;
   i       : integer;
   s       : string;
@@ -376,6 +376,8 @@ begin
     Ini.Free;
   end;
 
+  KM003CComport:='';
+
   //if ((Length(STMComport)=0) OR (Length(HPComport)=0)) then
   begin
     CLIst:=TStringList.Create;
@@ -421,6 +423,7 @@ begin
     end;
   end;
 
+
   Ini := TIniFile.Create( ChangeFileExt( Application.ExeName, '.ini' ) );
   try
     Self.Top          := ini.ReadInteger(Self.Name,'Top',Self.Top);
@@ -437,13 +440,13 @@ begin
   PDTimer:=TFPTimer.Create(Self);
   PDTimer.Enabled:=false;
   PDTimer.UseTimerThread:=false;
-  PDTimer.Interval:=50;
+  PDTimer.Interval:=40;
   PDTimer.OnTimer:=@CheckTimerTimer;
 
   DataTimer:=TFPTimer.Create(Self);
   DataTimer.Enabled:=false;
   DataTimer.UseTimerThread:=false;
-  DataTimer.Interval:=500;
+  DataTimer.Interval:=200;
   DataTimer.OnTimer:=@DataTimerTimer;
 
   ListView1.DoubleBuffered := True;
@@ -489,7 +492,6 @@ procedure TPowerbankMainForm.ListView1KeyDown(Sender: TObject; var Key: Word;
   Shift: TShiftState);
 var
   s: string;
-  i: Integer;
   Item: TListItem;
 begin
   if (Key = VK_C) and (ssCtrl in Shift) then
@@ -612,6 +614,59 @@ begin
     //KM003CSerial.WriteString(Format(KC003CCommand[TKC003CCOMMAND.PDREQSIMPLE].Command,[PDONumber]));
     KM003CSerial.WriteString(Format(KC003CCommand[TKC003CCOMMAND.PDREQEXT].Command,[PDONumber,PDOVoltage,PDOCurrent]));
   end;
+
+  (*
+  if aSinkPDO.Raw>0 then
+  begin
+    aPDOType:=TSUPPLY_TYPES(aSinkPDO.GenericPdo.SupplyType);
+
+    if (aPDOType=TSUPPLY_TYPES.Fixed) then
+    begin
+      with aSinkPDO.FixedSupplyPdo do
+      begin
+        PDOCurrent:=(OperationalCurrentIn10mA*10);
+        PDOVoltage:=(VoltageIn50mV*50);
+      end;
+    end
+    else
+    if (aPDOType=TSUPPLY_TYPES.Variable) then
+    begin
+      with aSinkPDO.VariableSupplyNonBatteryPdo do
+      begin
+        PDOCurrent:=(OperationalCurrentIn10mA*10);
+        PDOVoltage:=(MaximumVoltageIn50mV*50);
+      end;
+    end
+    else
+    if (aPDOType=TSUPPLY_TYPES.APDO) then
+    begin
+      aAPDOType := TAPDO_TYPES(aSinkPDO.GenericAPdo.APOType);
+
+      if aAPDOType=TAPDO_TYPES.SPRPPS then
+      begin
+        with aSinkPDO.SPRPPSPDO do
+        begin
+          PDOCurrent:=(MaximumCurrentIn50mA*50);
+          PDOVoltage:=(MaximumVoltageIn100mV*100);
+        end;
+      end;
+
+      if aAPDOType=TAPDO_TYPES.EPRAVS then
+      begin
+        with aSinkPDO.EPRAVSPDO do
+        begin
+          PDOVoltage:=(MaximumVoltageIn100mV*100);
+        end;
+      end;
+
+    end;
+
+    if (PDONumber=0) then exit;
+
+    USBDebugLog.Lines.Append('Requesting Sink PDO #'+InttoStr(PDONumber)+' at '+InttoStr(PDOVoltage)+'mV and '+InttoStr(PDOCurrent)+'mA.');
+  end;
+  *)
+
 end;
 
 procedure TPowerbankMainForm.PDODrawGridDrawCell(Sender: TObject; aCol,
@@ -1137,6 +1192,8 @@ end;
 
 procedure TPowerbankMainForm.btnGetPPSStatusClick(Sender: TObject);
 begin
+  vlePPS.Values['Output Voltage']:='';
+  vlePPS.Values['Output Current']:='';
   KM003CSerial.WriteString(Format(KC003CCommand[TKC003CCOMMAND.PDCMD].Command,[USBPD_CONTROLMSG_GET_PPS_STATUS]));
 end;
 
@@ -1149,6 +1206,7 @@ procedure TPowerbankMainForm.ClearPDMessagesClick(Sender: TObject);
 begin
   ListBox1.Clear;
   ListView1.Clear;
+  CommandOutputScreen.ClearAll;
 end;
 
 procedure TPowerbankMainForm.DataEditKeyPress(Sender: TObject; var Key: char);
@@ -1275,6 +1333,7 @@ begin
     Application.ProcessMessages;
   end;
 end;
+
 
 procedure TPowerbankMainForm.gridPDOResize(Sender: TObject);
 var
@@ -1602,55 +1661,171 @@ begin
   end;
 end;
 
+function TPowerbankMainForm.SendKM003CCommand(const KM003CCommand: word; Results: PByteArray; IncludeHeaderData:boolean=false):boolean;
+var
+  KM003C_header         : TKM003CMsgHeader;
+  KM003C_header_ext     : TKM003CMsgHeader;
+  result_code           : LongInt;
+  j                     : integer;
+  id                    : integer;
+  newdata               : packed array[0..4095] of byte;
+begin
+  result:=true;
+
+  KM003C_header.Raw:=0;
+
+  id:=0;
+
+  // Connect with KM003C
+
+  if result then
+  begin
+    id:=KM003C_header.Ctrl.id;
+    KM003C_header.Raw:=0;
+    KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_CONNECT);
+    Inc(id);
+    KM003C_header.Ctrl.id:=id;
+
+    if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle)) then
+    begin
+      result_code := OutEndPoint.Send(KM003C_header.Bytes,4,1000);
+      KM003C_header.Raw:=0;
+      result:=(result_code>0);
+      if result then
+      begin
+        // Receive connect accept data
+        FillChar({%H-}newdata,4096,0);
+        result_code := InEndPoint.Recv(newdata,4096,1000);
+        result:=(result_code>0);
+        if result then
+        begin
+          for j:=0 to 3 do KM003C_header.Bytes[j]:=newdata[j];
+          result:=(KM003C_header.Ctrl.typ=Ord(TKM003CCtrlMessage.CMD_ACCEPT));
+        end;
+      end;
+    end;
+  end;
+
+  // All ok ?
+  // Perform the main command
+
+  if result then
+  begin
+    // Send the command
+    id:=KM003C_header.Ctrl.id;
+    KM003C_header.Raw:=0;
+    KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_GET_DATA);
+    KM003C_header.Ctrl.att:=KM003CCommand;
+    Inc(id);
+    KM003C_header.Ctrl.id:=id;
+
+    if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle)) then
+    begin
+      result_code := OutEndPoint.Send(KM003C_header.Bytes,4,1000);
+      KM003C_header.Raw:=0;
+      result:=(result_code>0);
+
+      if result then
+      begin
+        // Receive data
+        FillChar({%H-}newdata,4096,0);
+        result_code := InEndPoint.Recv(newdata,4096,1000);
+        result:=(result_code>=8);
+        if result then
+        begin
+          for j:=0 to 3 do KM003C_header.Bytes[j]:=newdata[j];
+          for j:=0 to 3 do KM003C_header_ext.Bytes[j]:=newdata[j+4];
+          result:=((KM003C_header.Data.typ=Ord(TKM003CDataMessage.DATA_PUTDATA)) AND (KM003C_header_ext.Header.att=KM003CCommand));
+          if result then
+          begin
+            if IncludeHeaderData then
+              move(newdata,Results^,result_code)
+            else
+            begin
+              // Skip the 2*4 header bytes !!
+              Dec(result_code,8);
+              if (result_code>0) then move(newdata[8],Results^,result_code);
+            end;
+          end;
+        end;
+      end;
+    end;
+  end;
+
+  // Disconnect from KM003C
+
+  if result then
+  begin
+    id:=KM003C_header.Ctrl.id;
+    KM003C_header.Raw:=0;
+    KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_DISCONNECT);
+    Inc(id);
+    KM003C_header.Ctrl.id:=id;
+
+    if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle)) then
+    begin
+      result_code := OutEndPoint.Send(KM003C_header.Bytes,4,1000);
+      KM003C_header.Raw:=0;
+      result:=(result_code>0);
+      if result then
+      begin
+        // Receive connect accept data
+        FillChar({%H-}newdata,4096,0);
+        result_code := InEndPoint.Recv(newdata,4096,1000);
+        result:=(result_code>0);
+        if result then
+        begin
+          for j:=0 to 3 do KM003C_header.Bytes[j]:=newdata[j];
+          //result:=(KM003C_header.Ctrl.typ=Ord(TKM003CCtrlMessage.CMD_ACCEPT));
+          result:=(KM003C_header.Ctrl.typ=Ord(TKM003CCtrlMessage.CMD_DISCONNECT));
+        end;
+      end;
+    end;
+  end;
+
+end;
+
 procedure TPowerbankMainForm.DataTimerTimer(Sender: TObject);
 var
   sensordata            : TKM003CSensorData;
-  header                : TKM003CMsgHeader;
-  result_code           : LongInt;
+  KM003C_header         : TKM003CMsgHeader;
   newdata               : packed array[0..4095] of byte;
   avalue                : double;
   signed                : ^int32;
   normal                : int32;
-  hiddata               : TWordData;
+  success               : boolean;
 begin
+  success:=false;
   sensordata:=Default(TKM003CSensorData);
 
-  header.Raw:=0;
-  header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_GET_DATA);
-  header.Ctrl.att:=TKM003C_ATT_ADC;
-
+  FillChar({%H-}newdata,4096,0);
 
   if Assigned(NewKM003C) then
   begin
+    // HID
+    KM003C_header.Raw:=0;
+    KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_GET_DATA);
+    KM003C_header.Ctrl.att:=TKM003C_ATT_ADC;
+
     NewKM003C.LocalData.ReportID:=0;
-    NewKM003C.LocalData.Data[0]:=header.Bytes[0];
-    NewKM003C.LocalData.Data[1]:=header.Bytes[1];
-    NewKM003C.LocalData.Data[2]:=header.Bytes[2];
-    NewKM003C.LocalData.Data[3]:=header.Bytes[3];
+    NewKM003C.LocalData.Data[0]:=KM003C_header.Bytes[0];
+    NewKM003C.LocalData.Data[1]:=KM003C_header.Bytes[1];
+    NewKM003C.LocalData.Data[2]:=KM003C_header.Bytes[2];
+    NewKM003C.LocalData.Data[3]:=KM003C_header.Bytes[3];
     // Send command and receive data to get ADC data
-    NewUSB.HidWriteReadSimple(NewKM003C);
-    Move(NewKM003C.LocalData.Data,sensordata,sizeof(TKM003CSensorData));
+    success:=(NOT NewUSB.HidWriteReadSimple(NewKM003C));
+    // Copy data exclusive of headers [=2*4 bytes]
+    if success then Move(NewKM003C.LocalData.Data[8],newdata,SizeOf(NewKM003C.LocalData.Data)-8);
+  end
+  else
+  begin
+    // LibUSB
+    success:=SendKM003CCommand(TKM003C_ATT_ADC, @newdata);
   end;
 
-  if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle) AND False) then
+  if success then
   begin
-    // Send command to get ADC data
-    result_code := OutEndPoint.Send(header.Bytes,4,10);
-
-    // Receive ADC data
-    FillChar({%H-}newdata,4096,0);
-    result_code := InEndPoint.Recv(newdata,4096,10);
-
-    if result_code>0 then
-    begin
-      if (result_code>sizeof(TKM003CSensorData)) then result_code:=sizeof(TKM003CSensorData);
-      move(newdata,sensordata,result_code);
-    end;
-  end;
-
-  // Did we receive a packet from our command ?
-  if ((sensordata.header.Data.typ=Ord(TKM003CDataMessage.DATA_PUTDATA)) AND (sensordata.header_ext.Header.att=TKM003C_ATT_ADC)) then
-  begin
+    move(newdata,sensordata,SizeOf(TKM003CSensorData));
     {$push}
     {$R-}
     normal:=(sensordata.V_bus);
@@ -1679,9 +1854,12 @@ begin
     avalue:=(sensordata.V_cc2)/10000;
     Vcc2VoltageDisplay.Value:=(avalue);
   end;
+
 end;
 
 procedure TPowerbankMainForm.CheckTimerTimer(Sender: TObject);
+const
+  DIRECTION: array [boolean] of ansistring = ('OUT','IN');
 var
   KM003C_header         : TKM003CMsgHeader;
   KM003C_header_ext     : TKM003CMsgHeader;
@@ -1692,12 +1870,12 @@ var
   signed                : ^int16;
   normal                : int16;
 
-  result_code           : LongInt;
   newdata               : packed array[0..4095] of byte;
   j                     : integer;
   dataindexer           : integer;
   datasize              : integer;
-  SOPPacket             : boolean;
+  PDData                : boolean;
+  DIRIn                 : boolean;
   ChunkPayloadLen       : byte;
 
   SOPTYPE               : TUSBPD_SOPTYPE;
@@ -1706,45 +1884,9 @@ var
 
   enumname              : ansistring;
   ListItem              : TListItem;
-
-  hiddata               : TWordData;
 begin
-  result_code:=0;
   FillChar({%H-}newdata,4096,0);
-
-  KM003C_header.Raw:=0;
-  KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_GET_DATA);
-  KM003C_header.Ctrl.att:=TKM003C_ATT_PD_PACKET;
-
-  if Assigned(NewKM003C) AND False then
-  begin
-    // Using HID causes crash when the KM003C is processing PD messages
-    // So stick with a normal endpoint
-    NewKM003C.LocalData.ReportID:=0;
-    NewKM003C.LocalData.Data[0]:=KM003C_header.Bytes[0];
-    NewKM003C.LocalData.Data[1]:=KM003C_header.Bytes[1];
-    NewKM003C.LocalData.Data[2]:=KM003C_header.Bytes[2];
-    NewKM003C.LocalData.Data[3]:=KM003C_header.Bytes[3];
-    // Send command and receive data to get PD data
-    NewUSB.HidWriteReadSimple(NewKM003C);
-    result_code:=SizeOf(NewKM003C.LocalData.Data); // Always at max 64[= report size] bytes of data
-    Move(NewKM003C.LocalData.Data,newdata,result_code);
-  end;
-
-  if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle) {AND False}) then
-  begin
-    // Use normal endpoint
-    // Send command to get PD data
-    result_code := OutEndPoint.Send(KM003C_header.Bytes,4,10);
-
-    if (result_code>0) then
-    begin
-      // Receive PD data, if any
-      result_code := InEndPoint.Recv(newdata,SizeOf(newdata),10);
-    end;
-  end;
-
-  if (result_code>0) then
+  if SendKM003CCommand(TKM003C_ATT_PD_PACKET, @newdata, True) then
   begin
     dataindexer:=0;
 
@@ -1762,15 +1904,6 @@ begin
       for j:=0 to 11 do KM003C_packet_header.Bytes[j]:=newdata[dataindexer+j];
       Inc(dataindexer,12);
       Dec(datasize,12);
-
-      if (datasize=0) then
-      begin
-        // We received the PD status header
-      end
-      else
-      begin
-        // We received the PD preamble
-      end;
 
       avalue:=KM003C_packet_header.Status.vbus_mV/1000;
       RealVoltageDisplay.Value:=avalue;
@@ -1796,45 +1929,65 @@ begin
         Inc(dataindexer,6);
         Dec(datasize,6);
 
-        //KM003C_event_header.
-        //454f3c000012
+        PDData:=(KM003C_event_header.EventType.EventType=1);
+        DIRIn:=(KM003C_event_header.EventType.Direction=0);
 
-
-        if (datasize=0) then
+        // Debug checker
+        (*
+        enumname:=DIRECTION[DIRIn];
+        if (NOT PDData) then
         begin
-          // Only an event received !!
+          //AddMessage('Event !!');
+          AddMessage('Event: '+enumname);
+          if datasize>0 then
+          begin
+            AddMessage('ATTENTION: Event with data !!!! Datasize remaining: '+InttoStr(datasize));
+            SetLength(enumname, datasize*2);
+            BinToHex(@newdata[dataindexer], PAnsiChar(enumname), datasize);
+            AddMessage('ATTENTION: Data = 0x'+enumname);
+          end;
+        end
+        else
+        begin
+          AddMessage('SOP: '+enumname);
+          if datasize=0 then AddMessage('ATTENTION: SOP without data !!!!');
+        end;
+        *)
+
+        // Handle events !!
+        if (NOT PDData) then
+        begin
           // Give some info about it.
           enumname:='';
 
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_CRCERROR) then
           begin
-            if KM003C_event_header.EventData.Marker=$05 then enumname:='Receive Error Code: CRC Check';
+            enumname:='Error Code: CRC Check';
           end
           else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_RETRIESERROR) then
           begin
-            if KM003C_event_header.EventData.Marker=$05 then enumname:='Receive Error Code: Retries';
+            enumname:='Error Code: Retries';
           end
           else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_DATACOUNTERROR) then
           begin
-            if KM003C_event_header.EventData.Marker=$05 then enumname:='Receive Error Code: DataCount';
+            enumname:='Error Code: DataCount';
           end
           else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_SOPERROR) then
           begin
-            if KM003C_event_header.EventData.Marker=$05 then enumname:='Receive Error Code: SOP';
+            enumname:='Error Code: SOP';
           end
           else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_EOPERROR) then
           begin
-            if KM003C_event_header.EventData.Marker=$05 then enumname:='Receive Error Code: EOP';
+            enumname:='Error Code: EOP';
           end
           else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_HARDRESET) then
           begin
-            if KM003C_event_header.EventData.Marker=$45 then enumname:='Send Hard Reset';
-            if KM003C_event_header.EventData.Marker=$05 then enumname:='Receive Hard Reset';
+            enumname:='Hard Reset';
           end
           else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_DETACHCC1) then
@@ -1854,8 +2007,9 @@ begin
 
           if (Length(enumname)>0) then
           begin
+            AddMessage('Known event: '+enumname+'. Direction:'+DIRECTION[DIRIn]+'.');
             ListBox1.Items.AddObject('Event: '+enumname, TObject(PtrInt(clRed)));
-
+            (*
             ListItem := ListView1.Items.Add;
             ListItem.Data:={%H-}Pointer(clRed);
             ListItem.Caption := InttoStr(ListItem.Index);
@@ -1867,47 +2021,29 @@ begin
             if ListView1.Items.Count > 0 then
               ListView1.Items[ListView1.Items.Count - 1].MakeVisible(False);
             {$endif}
+            *)
           end;
 
-          break;
+          if (datasize=0) then
+            break
+          else
+            continue;
         end;
 
-        if KM003C_event_header.EventData.Marker=TKM003C_EVENT_CONN_EVENT then
+        if PDData then
         begin
-          // Might be for HID only
-          //continue;
-        end;
+          SOPTYPE:=TUSBPD_SOPTYPE(KM003C_event_header.PDData.SOPType);
 
-        // If bit8 is set, we seem to have a valid SOP packet.
-        SOPPacket:=(KM003C_event_header.PDData.Size.Bits[7]=1);
-        // This might also be a valid marker
-        //SOPPacket:=((KM003C_event_header.PDData.Size.Bits[7]=1) AND (KM003C_event_header.PDData.Size.Bits[6]=0));
-        // This might also be a valid marker
-        //SOPPacket:=(($80<KM003C_event_header.PDData.Size.Raw) AND (KM003C_event_header.PDData.Size.Raw<$9F));
+          if (KM003C_event_header.PDData.Size=0) then
+          begin
+            USBDebugLog.Lines.Append('Very empty PD data !!');
+            break;
+          end;
 
-        // Get/set packet size by resetting SOP-bits
-        KM003C_event_header.PDData.Size.Bits[7]:=0;
-        KM003C_event_header.PDData.Size.Bits[6]:=0;
+          // We do not use this size, but anyhow, according to the known protocol this should do it
+          KM003C_event_header.PDData.Size:=(KM003C_event_header.PDData.Size-TKM003C_SIZE_OFFSET);
 
-        if KM003C_event_header.PDData.Size.Raw=0 then
-        begin
-          USBDebugLog.Lines.Append('Very empty PD data !!');
-          break;
-        end;
-
-        SOPTYPE:=TUSBPD_SOPTYPE(KM003C_event_header.PDData.SOP);
-
-        if (NOT SOPPacket) then
-        begin
-          //USBDebugLog.Lines.Append('Non SOP data ['+InttoStr(datasize)+']. Data size: '+InttoStr(KM003C_event_header.PDData.Size.Raw)+'. Time: '+FormatDateTime('hh:nn:ss.zzz', TimeStampToDateTime(MSecsToTimeStamp(KM003C_event_header.PDData.TimeStamp.Raw))));
-        end;
-
-        if SOPPacket then
-        begin
-          KM003C_event_header.PDData.Size.Raw:=(KM003C_event_header.PDData.Size.Raw-TKM003C_SIZE_OFFSET);
-          // KM003C_event_header.PDData.Size.Raw is now SOP packet in bytes
-
-          //USBDebugLog.Lines.Append('Data size: '+InttoStr(KM003C_event_header.PDData.Size.Raw)+'. SOP: '+InttoStr(KM003C_event_header.PDData.SOP)+'. Time: '+FormatDateTime('hh:nn:ss.zzz', TimeStampToDateTime(MSecsToTimeStamp(KM003C_event_header.PDData.TimeStamp.Raw))));
+          //USBDebugLog.Lines.Append('PD data size: '+InttoStr(KM003C_event_header.PDData.Size)+'. SOP: '+InttoStr(KM003C_event_header.PDData.SOPType)+'. Time: '+FormatDateTime('hh:nn:ss.zzz', TimeStampToDateTime(MSecsToTimeStamp(KM003C_event_header.PDData.TimeStamp))));
 
           // Now a 2 byte SOP header
           for j:=0 to 1 do HEADER.Bytes[j]:=newdata[dataindexer+j];
@@ -1940,6 +2076,7 @@ begin
       end;
     end;
   end;
+
 end;
 
 procedure TPowerbankMainForm.DisConnect(Sender: TObject);
@@ -1974,8 +2111,6 @@ end;
 procedure TPowerbankMainForm.Connect(Sender: TObject);
 var
   settingsdata          : TKM003CSettingsData;
-  header                : TKM003CMsgHeader;
-  result_code           : LongInt;
   newdata               : packed array[0..4095] of byte;
 begin
   DisConnect(Sender);
@@ -2009,25 +2144,6 @@ begin
 
           OutEndPoint := TLibUsbBulkOutEndpoint.Create(DeviceInterface , DeviceInterface.FindEndpoint(EP_OUT));
           InEndPoint := TLibUsbBulkInEndpoint.Create(DeviceInterface , DeviceInterface.FindEndpoint(EP_IN));
-
-          // Get KM003CUSB info
-          header.Raw:=0;
-          header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_GET_DATA);
-          header.Ctrl.att:=TKM003C_ATT_SETTINGS;
-          result_code := OutEndPoint.Send(header.Bytes , 4 ,10);
-
-          // Receive settings data
-          FillChar({%H-}newdata,4096,0);
-          settingsdata:=Default(TKM003CSettingsData);
-          result_code := InEndPoint.Recv(newdata ,4096 , 10);
-          if (result_code>sizeof(TKM003CSettingsData)) then result_code:=sizeof(TKM003CSettingsData);
-          move(newdata,settingsdata,result_code);
-
-          // Did we receive a valid packet from our command ?
-          if ((settingsdata.header.Data.typ=Ord(TKM003CDataMessage.DATA_PUTDATA)) AND (settingsdata.header_ext.Header.att=TKM003C_ATT_SETTINGS)) then
-          begin
-            result_code:=0;
-          end;
         end;
       end;
     except
@@ -2035,12 +2151,21 @@ begin
       KM003CUSB := nil;
     end;
 
-    if NOT Assigned(NewUSB) then
+    if (NOT Assigned(NewUSB)) then
     begin
       NewUSB:=TMyUSB.Create;
       NewUSB.OnUSBDeviceChange:=@UpdateUSBDevice;
       NewUSB.Enabled:=True;
     end;
+
+    FillChar({%H-}newdata,4096,0);
+    settingsdata:=Default(TKM003CSettingsData);
+    if SendKM003CCommand(TKM003C_ATT_SETTINGS, @newdata) then
+    begin
+      move(newdata,settingsdata,SizeOf(TKM003CSettingsData));
+      USBDebugLog.Lines.Append('Device_name from settings: '+settingsdata.device_name);
+    end;
+
   end;
 end;
 
@@ -2091,6 +2216,8 @@ begin
     s:=KM003CSerial.ReadString(250);
   end;
 end;
+
+
 
 procedure TPowerbankMainForm.ProcessPDMessage(
   const SOPTYPE               : TUSBPD_SOPTYPE;
@@ -2282,6 +2409,109 @@ begin
   end;
 
 end;
+
+procedure TPowerbankMainForm.CommandOutputScreenMouseWheel(Sender: TObject; Shift: TShiftState;
+  WheelDelta: Integer; MousePos: TPoint; var Handled: Boolean);
+begin
+  {$if defined(Darwin) or defined(macOS) or defined(iphonesim) or defined(ios)}
+  if ssMeta in Shift then
+  {$else}
+  if ssCtrl in Shift then
+  {$endif}
+  //if ssModifier in Shift then // as defined in controls.pp
+  begin
+    if (WheelDelta>0) AND (CommandOutputScreen.Font.Size<48) then CommandOutputScreen.Font.Size:=CommandOutputScreen.Font.Size+1;
+    if (WheelDelta<0)  AND (CommandOutputScreen.Font.Size>2) then CommandOutputScreen.Font.Size:=CommandOutputScreen.Font.Size-1;
+  end;
+end;
+
+
+function ExistWordInString(const aString:pchar; const aSearchString:string; const aSearchOptions: TStringSearchOptions = []): Boolean;
+var
+  Size : Integer;
+  LocalSearchOptions: TStringSearchOptions;
+begin
+  Size:=StrLen(aString);
+  LocalSearchOptions:=aSearchOptions;
+  Include(LocalSearchOptions, soDown); // Needed, while we pass 0 as SelStart
+  Result:=SearchBuf(aString, Size, 0, 0, aSearchString, LocalSearchOptions)<>nil;
+end;
+
+procedure TPowerbankMainForm.CommandOutputScreenSpecialLineMarkup(Sender: TObject; Line: integer;
+  var Special: boolean; Markup: TSynSelectedColor);
+var
+  FG, BG: TColor;
+  s:string;
+begin
+  s:=CommandOutputScreen.Lines[Line-1];
+  s:=Trim(s);
+  Special:=False;
+  if Length(s)=0 then exit;
+
+  FG := clLime;
+  BG := clBlack;
+
+  // special override for me: for easy debugging
+  if ExistWordInString(PChar(s),'donalf:',[soWholeWord]) then
+  begin
+    begin
+      FG      := clBlack;
+      BG      := clYellow;
+      Special := True;
+    end;
+  end;
+
+  // attention highlight
+  if (NOT Special) AND (ExistWordInString(PChar(s),'attention:',[soWholeWord])) then
+  begin
+    FG      := clRed;
+    //BG      := clAqua;
+    Special := True;
+  end;
+
+  if (NOT Special) AND (ExistWordInString(PChar(s),'known event:',[soWholeWord])) then
+  begin
+    FG      := clBlue;
+    Special := True;
+  end;
+
+  // Override for real errors
+  if (ExistWordInString(PChar(s),'error:',[soWholeWord])) OR (ExistWordInString(PChar(s),'fatal:',[soWholeWord]))  then
+  begin
+    begin
+      FG      := TColor($0060FF);
+      BG      := TColor($402000);
+      Special := True;
+    end;
+  end;
+
+  if Special then
+  begin
+    Markup.Background:=BG;
+    Markup.Foreground:=FG;
+  end;
+end;
+
+procedure TPowerbankMainForm.AddMessage(const aMessage:string);
+var
+  aMessageStrings:TStrings;
+begin
+  if Length(aMessage)=0 then
+    CommandOutputScreen.Lines.Append('')
+  else
+  begin
+    aMessageStrings:=TStringList.Create;
+    try
+      aMessageStrings.Text:=aMessage;
+      CommandOutputScreen.Lines.AddStrings(aMessageStrings);
+    finally
+      aMessageStrings.Free;
+    end;
+  end;
+  CommandOutputScreen.CaretX:=0;
+  CommandOutputScreen.CaretY:=CommandOutputScreen.Lines.Count;
+end;
+
 
 
 end.
