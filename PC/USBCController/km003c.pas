@@ -185,12 +185,13 @@ type
 
 
   TKM003CEventHeader = bitpacked record
-      case integer of
+      case byte of
           1 : (
                EventType : record
-                 EventType    : T1BITS;  // If this bit is set, we seem to have a valid USB-C PD data packet. So, 0=normal event, 1=PD
-                 Direction    : T1BITS;  // This bit seems to indicate the direction of the data. So, 0=in, 1=out
-                 Reserved0    : T46BITS;
+                   Reserved0    : T6BITS;  // Bits [0..5]
+                   Direction    : T1BITS;  // This bit [6] seems to indicate the direction of the data. So, 0=in, 1=out
+                   EventType    : T1BITS;  // If this bit [7] is set, we seem to have a valid USB-C PD data packet. So, 0=normal event, 1=PD
+                   Reserved1    : T40BITS;
                end;
           );
           2 : (
@@ -203,8 +204,8 @@ type
           );
           3 : (
                PDData : record
-                 Reserved     : T2BITS;
                  Size         : T6BITS;
+                 Reserved     : T2BITS;
                  TimeStamp    : T32BITS;
                  SOPType      : T8BITS;
                end;
