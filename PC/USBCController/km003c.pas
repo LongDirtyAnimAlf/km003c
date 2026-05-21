@@ -119,7 +119,7 @@ const
 
 type
   TKM003CMsgHeader = bitpacked record
-      case integer of
+      case byte of
           1 : (
                Ctrl : record
                  typ    : T7BITS;
@@ -158,7 +158,7 @@ type
   end;
 
   TKM003CPacketHeader = bitpacked record
-      case integer of
+      case byte of
           1 : (
                Status : packed record
                  type_id                 : byte;
@@ -182,7 +182,6 @@ type
                Bytes           : packed array[0..11] of byte;
           );
   end;
-
 
   TKM003CEventHeader = bitpacked record
       case byte of
@@ -267,16 +266,11 @@ type
     CMD_GET_STATUS,
     CMD_ERROR,
     CMD_GET_DATA,
-    CMD_GET_FILE
-    (*
+    CMD_GET_FILE,
     CMD_START_GRAPH,
     CMD_STOP_GRAPH,
     CMD_ENABLE_PDMONITOR,
-    CMD_DISABLE_PDMONITOR,
-    CMD_PUTDATA = $41,
-    CMD_MEMORY_READ = $44,
-    CMD_STREAMING_AUTH = $4C
-    *)
+    CMD_DISABLE_PDMONITOR
   );
 
   TKM003CDataMessage =
@@ -311,6 +305,8 @@ const
   TKM003C_ATT_TICK__             = $100;
 
   TKM003C_SIZE_OFFSET            = 5;
+
+  TKM003C_DIRECTION: array [boolean] of ansistring = ('OUT','IN');
 
 implementation
 

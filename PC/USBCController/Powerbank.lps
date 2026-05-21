@@ -3,7 +3,7 @@
   <ProjectSession>
     <PathDelim Value="\"/>
     <Version Value="12"/>
-    <BuildModes Active="Debug"/>
+    <BuildModes Active="win64"/>
     <Units>
       <Unit>
         <Filename Value="Powerbank.lpr"/>
@@ -18,8 +18,9 @@
         <ComponentName Value="PowerbankMainForm"/>
         <HasResources Value="True"/>
         <ResourceBaseClass Value="Form"/>
-        <TopLine Value="13"/>
-        <CursorPos Y="24"/>
+        <IsVisibleTab Value="True"/>
+        <TopLine Value="88"/>
+        <CursorPos Y="98"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
         <LoadedDesigner Value="True"/>
@@ -27,7 +28,7 @@
       <Unit>
         <Filename Value="pddevice.pas"/>
         <IsPartOfProject Value="True"/>
-        <EditorIndex Value="4"/>
+        <EditorIndex Value="1"/>
         <CursorPos Y="13"/>
         <UsageCount Value="200"/>
         <Loaded Value="True"/>
@@ -3670,10 +3671,10 @@
       </Unit>
       <Unit>
         <Filename Value="km003c.pas"/>
-        <EditorIndex Value="5"/>
-        <TopLine Value="253"/>
-        <CursorPos X="34" Y="268"/>
-        <UsageCount Value="98"/>
+        <EditorIndex Value="2"/>
+        <TopLine Value="284"/>
+        <CursorPos X="20" Y="309"/>
+        <UsageCount Value="100"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -3686,10 +3687,10 @@
       </Unit>
       <Unit>
         <Filename Value="..\Common\usbcpd.pas"/>
-        <EditorIndex Value="6"/>
-        <TopLine Value="840"/>
-        <CursorPos Y="873"/>
-        <UsageCount Value="98"/>
+        <EditorIndex Value="3"/>
+        <TopLine Value="898"/>
+        <CursorPos Y="910"/>
+        <UsageCount Value="100"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -3738,19 +3739,17 @@
       </Unit>
       <Unit>
         <Filename Value="..\Common\tools.pas"/>
-        <EditorIndex Value="1"/>
-        <TopLine Value="109"/>
-        <CursorPos X="17" Y="123"/>
-        <UsageCount Value="10"/>
-        <Loaded Value="True"/>
+        <EditorIndex Value="-1"/>
+        <TopLine Value="6"/>
+        <CursorPos Y="23"/>
+        <UsageCount Value="8"/>
       </Unit>
       <Unit>
         <Filename Value="..\Common\libusb\src\libusboop.pas"/>
-        <EditorIndex Value="3"/>
+        <EditorIndex Value="-1"/>
         <TopLine Value="791"/>
         <CursorPos X="17" Y="799"/>
-        <UsageCount Value="40"/>
-        <Loaded Value="True"/>
+        <UsageCount Value="42"/>
       </Unit>
       <Unit>
         <Filename Value="..\Common\dsLeds.pas"/>
@@ -3828,10 +3827,10 @@
       </Unit>
       <Unit>
         <Filename Value="..\Common\bits.pas"/>
-        <EditorIndex Value="7"/>
-        <TopLine Value="37"/>
-        <CursorPos X="10" Y="42"/>
-        <UsageCount Value="47"/>
+        <EditorIndex Value="4"/>
+        <TopLine Value="91"/>
+        <CursorPos Y="3"/>
+        <UsageCount Value="49"/>
         <Loaded Value="True"/>
       </Unit>
       <Unit>
@@ -4118,16 +4117,6 @@
         <CursorPos X="47" Y="112"/>
         <UsageCount Value="10"/>
       </Unit>
-      <Unit>
-        <Filename Value="..\Common\serial\lazsynaser.pas"/>
-        <UnitName Value="LazSynaSer"/>
-        <IsVisibleTab Value="True"/>
-        <EditorIndex Value="2"/>
-        <TopLine Value="105"/>
-        <CursorPos X="3" Y="119"/>
-        <UsageCount Value="10"/>
-        <Loaded Value="True"/>
-      </Unit>
     </Units>
     <Debugger>
       <Backend Value="{162CE507-2F2C-4990-A8FE-4E98280B79D4}"/>
@@ -4135,123 +4124,123 @@
     <JumpHistory HistoryIndex="29">
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1132" Column="6" TopLine="1126"/>
+        <Caret Line="1419" TopLine="1396"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1129" TopLine="1122"/>
+        <Caret Line="1432" TopLine="1409"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1174" Column="20" TopLine="1169"/>
+        <Caret Line="1441" TopLine="1418"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1161" TopLine="1146"/>
+        <Caret Line="1461" TopLine="1442"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1171" TopLine="1160"/>
+        <Caret Line="1541" TopLine="1517"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1215" TopLine="1199"/>
+        <Caret Line="1787" TopLine="1767"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1002" Column="3" TopLine="1000"/>
+        <Caret Line="3393" TopLine="3369"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1248" TopLine="1245"/>
+        <Caret Line="629" TopLine="617"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1247" TopLine="1244"/>
+        <Caret Line="897" TopLine="883"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1229" TopLine="1209"/>
+        <Caret Line="923" TopLine="909"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1238" TopLine="1230"/>
+        <Caret Line="925" TopLine="903"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1340" Column="25" TopLine="1331"/>
+        <Caret Line="1116" TopLine="1102"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1317" TopLine="1302"/>
+        <Caret Line="1157" TopLine="1146"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1352" TopLine="1328"/>
+        <Caret Line="1231" TopLine="1203"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1353" TopLine="1346"/>
+        <Caret Line="1319" TopLine="1307"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1371" TopLine="1356"/>
+        <Caret Line="1339" TopLine="1318"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1408" TopLine="1390"/>
+        <Caret Line="1341" TopLine="1322"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="1422" TopLine="1400"/>
+        <Caret Line="1346" TopLine="1332"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2114" TopLine="2113"/>
+        <Caret Line="1395" TopLine="1373"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2139" TopLine="2127"/>
+        <Caret Line="1409" TopLine="1387"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2197" TopLine="2186"/>
+        <Caret Line="2115" TopLine="2114"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2208" TopLine="2183"/>
+        <Caret Line="2144" TopLine="2127"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2209" TopLine="2197"/>
+        <Caret Line="2198" TopLine="2174"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="2386" Column="13" TopLine="2368"/>
+        <Caret Line="2210" TopLine="2193"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="113" TopLine="96"/>
+        <Caret Line="2388" Column="13" TopLine="2367"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="134" TopLine="120"/>
+        <Caret Line="127" TopLine="105"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="187" TopLine="173"/>
+        <Caret Line="126" TopLine="104"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="471" Column="38" TopLine="461"/>
+        <Caret Line="128" TopLine="107"/>
       </Position>
       <Position>
         <Filename Value="main.pas"/>
-        <Caret Line="24" TopLine="13"/>
+        <Caret Line="910" TopLine="909"/>
       </Position>
       <Position>
-        <Filename Value="..\Common\tools.pas"/>
-        <Caret Line="123" Column="17" TopLine="109"/>
+        <Filename Value="main.pas"/>
+        <Caret Line="909" TopLine="908"/>
       </Position>
     </JumpHistory>
     <RunParams>

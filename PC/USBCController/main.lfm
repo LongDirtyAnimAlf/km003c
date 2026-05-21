@@ -1,11 +1,11 @@
 object PowerbankMainForm: TPowerbankMainForm
-  Left = 141
-  Height = 884
-  Top = 74
-  Width = 1492
+  Left = 146
+  Height = 754
+  Top = 140
+  Width = 1352
   Caption = 'CONSULAB Powerbank Tester V1.2'
-  ClientHeight = 884
-  ClientWidth = 1492
+  ClientHeight = 754
+  ClientWidth = 1352
   LCLVersion = '4.6.0.0'
   OnClose = FormClose
   OnCreate = FormCreate
@@ -292,18 +292,18 @@ object PowerbankMainForm: TPowerbankMainForm
     TabOrder = 2
   end
   object btnVDMDiscoIndent: TButton
-    Left = 16
+    Left = 72
     Height = 25
-    Top = 296
+    Top = 264
     Width = 121
     AutoSize = True
     Caption = 'Discover Indentity'
     TabOrder = 12
   end
   object btnVDMDiscoSVID: TButton
-    Left = 24
+    Left = 144
     Height = 26
-    Top = 272
+    Top = 288
     Width = 84
     Caption = 'Discover SVID'
     TabOrder = 3
@@ -316,18 +316,18 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideBottom.Control = Owner
     AnchorSideBottom.Side = asrBottom
     Left = 8
-    Height = 468
+    Height = 338
     Top = 408
-    Width = 1272
-    ActivePage = TabSheet4
+    Width = 1132
+    ActivePage = TabSheet3
     Anchors = [akTop, akLeft, akRight, akBottom]
     BorderSpacing.Around = 8
-    TabIndex = 2
+    TabIndex = 1
     TabOrder = 4
     object TabSheet1: TTabSheet
       Caption = 'PD details'
-      ClientHeight = 440
-      ClientWidth = 1264
+      ClientHeight = 310
+      ClientWidth = 1124
       object GroupBattery: TGroupBox
         AnchorSideLeft.Control = TabSheet1
         AnchorSideTop.Control = TabSheet1
@@ -690,30 +690,35 @@ object PowerbankMainForm: TPowerbankMainForm
     end
     object TabSheet3: TTabSheet
       Caption = 'PD messages'
-      ClientHeight = 440
-      ClientWidth = 1264
+      ClientHeight = 310
+      ClientWidth = 1124
       object ListView1: TListView
         Left = 0
-        Height = 440
+        Height = 310
         Top = 0
-        Width = 1264
+        Width = 1124
         Align = alClient
         AutoSort = False
         AutoWidthLastColumn = True
         Columns = <        
           item
             Caption = '#'
+            Width = 40
           end        
           item
             Caption = 'ID'
-            Width = 250
+            Width = 280
           end        
           item
             Caption = 'SOP'
           end        
           item
+            Caption = 'Dir'
+            Width = 80
+          end        
+          item
             Caption = 'PD Data'
-            Width = 910
+            Width = 670
           end>
         ColumnClick = False
         Font.CharSet = ANSI_CHARSET
@@ -738,13 +743,13 @@ object PowerbankMainForm: TPowerbankMainForm
     end
     object TabSheet4: TTabSheet
       Caption = 'Events'
-      ClientHeight = 440
-      ClientWidth = 1264
+      ClientHeight = 310
+      ClientWidth = 1124
       inline CommandOutputScreen: TSynEdit
         Left = 0
-        Height = 440
+        Height = 310
         Top = 0
-        Width = 1264
+        Width = 1124
         Align = alClient
         Constraints.MinHeight = 80
         Constraints.MinWidth = 120
@@ -1235,13 +1240,13 @@ object PowerbankMainForm: TPowerbankMainForm
     end
     object TabSheet2: TTabSheet
       Caption = 'PD debug'
-      ClientHeight = 440
-      ClientWidth = 1264
+      ClientHeight = 310
+      ClientWidth = 1124
       object GroupLogs: TGroupBox
         Left = 216
-        Height = 432
+        Height = 302
         Top = 0
-        Width = 1040
+        Width = 900
         Align = alClient
         Anchors = []
         BorderSpacing.Left = 8
@@ -1254,41 +1259,41 @@ object PowerbankMainForm: TPowerbankMainForm
         ChildSizing.ShrinkVertical = crsHomogenousChildResize
         ChildSizing.Layout = cclLeftToRightThenTopToBottom
         ChildSizing.ControlsPerLine = 3
-        ClientHeight = 412
-        ClientWidth = 1036
+        ClientHeight = 282
+        ClientWidth = 896
         TabOrder = 0
         object USBComLog: TMemo
           AnchorSideBottom.Side = asrBottom
           Left = 0
-          Height = 412
+          Height = 282
           Top = 0
-          Width = 345
+          Width = 299
           ScrollBars = ssAutoVertical
           TabOrder = 0
         end
         object USBDetailsLog: TMemo
           AnchorSideRight.Side = asrBottom
           AnchorSideBottom.Side = asrBottom
-          Left = 345
-          Height = 412
+          Left = 299
+          Height = 282
           Top = 0
-          Width = 346
+          Width = 298
           ScrollBars = ssAutoVertical
           TabOrder = 1
         end
         object USBDebugLog: TMemo
           AnchorSideBottom.Side = asrBottom
-          Left = 691
-          Height = 412
+          Left = 597
+          Height = 282
           Top = 0
-          Width = 345
+          Width = 299
           ScrollBars = ssAutoVertical
           TabOrder = 2
         end
       end
       object ListBox1: TListBox
         Left = 4
-        Height = 424
+        Height = 294
         Top = 8
         Width = 204
         Align = alLeft
@@ -1419,9 +1424,9 @@ object PowerbankMainForm: TPowerbankMainForm
     OnResize = grpVADataResize
   end
   object btnGetSourceInfo: TButton
-    Left = 176
+    Left = 32
     Height = 25
-    Top = 312
+    Top = 304
     Width = 107
     AutoSize = True
     Caption = 'Get Source Info'
@@ -1436,7 +1441,7 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideRight.Side = asrBottom
     AnchorSideBottom.Control = PageControl1
     AnchorSideBottom.Side = asrBottom
-    Left = 1288
+    Left = 1148
     Height = 288
     Top = 408
     Width = 200
@@ -1451,7 +1456,7 @@ object PowerbankMainForm: TPowerbankMainForm
   object btnRcvRemoteEPRSource: TButton
     Left = 184
     Height = 20
-    Top = 280
+    Top = 328
     Width = 90
     Caption = 'EPR Source'
     TabOrder = 9
@@ -1615,9 +1620,9 @@ object PowerbankMainForm: TPowerbankMainForm
     end
   end
   object btnPDMEPR: TButton
-    Left = 168
+    Left = 200
     Height = 21
-    Top = 251
+    Top = 248
     Width = 80
     Caption = 'PDM set EPR'
     TabOrder = 11
@@ -1628,11 +1633,10 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideRight.Side = asrBottom
     AnchorSideBottom.Control = grpPowerStatus
     AnchorSideBottom.Side = asrBottom
-    Left = 8
+    Left = 40
     Height = 27
-    Top = 175
-    Width = 0
-    Anchors = [akLeft, akRight, akBottom]
+    Top = 336
+    Width = 128
     BorderSpacing.Top = 8
     Caption = 'Clean Logs'
     TabOrder = 13

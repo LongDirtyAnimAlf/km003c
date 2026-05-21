@@ -907,6 +907,7 @@ const
   USBPD_EPRMDO_ACTION_ENTERFAILED      = 4;
   USBPD_EPRMDO_ACTION_EXITSINKSOURCE   = 5;
 
+  DIRECTION: array [boolean] of ansistring = ('SNK->SRC','SNK<-SRC');
 
   //https://github.com/JohnScotttt/witrn_pd_sniffer/blob/main/witrn_pd_sniffer.py
 

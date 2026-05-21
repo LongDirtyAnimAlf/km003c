@@ -183,7 +183,7 @@ type
     procedure SetTemperature(value:double);
     function  GetTemperature:double;
 
-    function ProcessControlMessageGUI(aMSG:TUSBPD_CONTROLMSG; aSOP:TUSBPD_SOPTYPE; PDData:rawbytestring):boolean;
+    function ProcessControlMessageGUI(aMSG:TUSBPD_CONTROLMSG; aSOP:TUSBPD_SOPTYPE; aHEADER : TPDHEADER; PDData:rawbytestring):boolean;
     function ProcessDataMessageGUI(aMSG:TUSBPD_DATAMSG):boolean;
     function ProcessExtendedMessageGUI(aMSG:TUSBPD_EXTENDEDMSG):boolean;
 
@@ -207,8 +207,6 @@ type
     );
 
   public
-    Capacity                     : double;
-
     property Voltage             : double read GetVoltage write SetVoltage;
     property Current             : double read GetCurrent write SetCurrent;
     property Temperature         : double read GetTemperature write SetTemperature;
@@ -412,7 +410,6 @@ begin
               if (Pos('APP',s)=1) then KM003CComport:=CListDetails[3];
               if (Pos('FNB-58',s)=1) then KM003CComport:=CListDetails[3];
             end;
-
           end;
         end;
       finally
@@ -422,7 +419,6 @@ begin
       CLIst.Free;
     end;
   end;
-
 
   Ini := TIniFile.Create( ChangeFileExt( Application.ExeName, '.ini' ) );
   try
@@ -504,8 +500,8 @@ begin
       //  s := s + Item.SubItems[2] + LineEnding;
       if Item.Selected then
       begin
-        if (Item.SubItems.Count>2) then
-          s := s + Item.SubItems[2] + LineEnding
+        if (Item.SubItems.Count>3) then
+          s := s + Item.SubItems[3] + LineEnding
         else
          if (Item.SubItems.Count>0) then
            s := s + Item.SubItems[0] + LineEnding
@@ -1394,7 +1390,7 @@ begin
   result:=FTemperature;
 end;
 
-function TPowerbankMainForm.ProcessControlMessageGUI(aMSG:TUSBPD_CONTROLMSG; aSOP:TUSBPD_SOPTYPE; PDData:rawbytestring):boolean;
+function TPowerbankMainForm.ProcessControlMessageGUI(aMSG:TUSBPD_CONTROLMSG; aSOP:TUSBPD_SOPTYPE; aHEADER: TPDHEADER; PDData:rawbytestring):boolean;
 var
   enumname:string;
   ListItem : TListItem;
@@ -1416,8 +1412,8 @@ begin
     ListItem.SubItems.Add('Ctrl : '+TUSBPD_CONTROLMSG_DATAS[aMSG].Name);
     Str(aSOP,enumname);
     ListItem.SubItems.Add(enumname);
+    ListItem.SubItems.Add(DIRECTION[aHEADER.Data.Port_Power_Role=1]);
     ListItem.SubItems.Add(PDData);
-
     {$ifdef Windows}
     if ListView1.Items.Count > 0 then
       SendMessage(ListView1.Handle, LVM_ENSUREVISIBLE, ListView1.Items.Count - 1, 0);
@@ -1858,8 +1854,6 @@ begin
 end;
 
 procedure TPowerbankMainForm.CheckTimerTimer(Sender: TObject);
-const
-  DIRECTION: array [boolean] of ansistring = ('OUT','IN');
 var
   KM003C_header         : TKM003CMsgHeader;
   KM003C_header_ext     : TKM003CMsgHeader;
@@ -1929,12 +1923,25 @@ begin
         Inc(dataindexer,6);
         Dec(datasize,6);
 
+        //PDData:=(KM003C_event_header.EventData.Marker.Bits[7]=1);
         PDData:=(KM003C_event_header.EventType.EventType=1);
+
+        //if (KM003C_event_header.EventData.Marker.Bits[7]<>KM003C_event_header.NewEventType.EventType) then
+        begin
+          j:=0;
+        end;
+
+        //DIRIn:=(KM003C_event_header.EventData.Marker.Bits[6]=0);
         DIRIn:=(KM003C_event_header.EventType.Direction=0);
+
+        //if (KM003C_event_header.EventData.Marker.Bits[6]<>KM003C_event_header.NewEventType.Direction) then
+        begin
+          j:=0;
+        end;
 
         // Debug checker
         (*
-        enumname:=DIRECTION[DIRIn];
+        enumname:=TKM003C_DIRECTION[DIRIn];
         if (NOT PDData) then
         begin
           //AddMessage('Event !!');
@@ -2000,14 +2007,11 @@ begin
             enumname:='Connect'
           else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_CONN_DISCONNECT) then
-            enumname:='Disconnect'
-          else
-            //USBDebugLog.Lines.Append('Empty data. Time: '+FormatDateTime('hh:nn:ss.zzz', TimeStampToDateTime(MSecsToTimeStamp(Int64(KM003C_event_header.PDData.TimeStamp.Raw)))));
-            enumname:='Empty event data. Event:0x'+InttoHex(KM003C_event_header.EventData.EventCode,2);
+            enumname:='Disconnect';
 
           if (Length(enumname)>0) then
           begin
-            AddMessage('Known event: '+enumname+'. Direction:'+DIRECTION[DIRIn]+'.');
+            AddMessage('Known event: '+enumname+'. Direction:'+TKM003C_DIRECTION[DIRIn]+'.');
             ListBox1.Items.AddObject('Event: '+enumname, TObject(PtrInt(clRed)));
             (*
             ListItem := ListView1.Items.Add;
@@ -2022,6 +2026,12 @@ begin
               ListView1.Items[ListView1.Items.Count - 1].MakeVisible(False);
             {$endif}
             *)
+          end
+          else
+          begin
+            //USBDebugLog.Lines.Append('Empty data. Time: '+FormatDateTime('hh:nn:ss.zzz', TimeStampToDateTime(MSecsToTimeStamp(Int64(KM003C_event_header.PDData.TimeStamp.Raw)))));
+            enumname:='0x'+InttoHex(KM003C_event_header.EventData.EventCode,2);
+            AddMessage('Unknown event: '+enumname+'. Direction:'+TKM003C_DIRECTION[DIRIn]+'.');
           end;
 
           if (datasize=0) then
@@ -2272,7 +2282,7 @@ begin
       //DUT.RDOPosition:=DUT.RDO.GENERIC.ObjectPosition;
     end;
 
-    ProcessControlMessageGUI(PDControlMessage,SOPTYPE,enumname);
+    ProcessControlMessageGUI(PDControlMessage,SOPTYPE,HEADER,enumname);
   end;
 
   if ((PDExtendedMessage<>USBPD_EXTMSG_RESERVED0) OR (PDDataMessage<>USBPD_DATAMSG_RESERVED0)) then
@@ -2297,6 +2307,7 @@ begin
 
       Str(SOPTYPE,enumname);
       ListItem.SubItems.Add(enumname);
+      ListItem.SubItems.Add(DIRECTION[HEADER.Data.Port_Power_Role=1]);
 
       SetLength({%H-}HexResult, 2*2);
       BinToHex(@HEADER.Bytes, PAnsiChar(HexResult), 2);
@@ -2462,16 +2473,24 @@ begin
   end;
 
   // attention highlight
-  if (NOT Special) AND (ExistWordInString(PChar(s),'attention:',[soWholeWord])) then
+  if (NOT Special) AND (ExistWordInString(PChar(s),'error code:',[soWholeWord])) then
   begin
     FG      := clRed;
     //BG      := clAqua;
     Special := True;
   end;
 
+  (*
   if (NOT Special) AND (ExistWordInString(PChar(s),'known event:',[soWholeWord])) then
   begin
-    FG      := clBlue;
+    FG      := clGreen;
+    Special := True;
+  end;
+  *)
+
+  if (NOT Special) AND (ExistWordInString(PChar(s),'unknown event:',[soWholeWord])) then
+  begin
+    FG      := clAqua;
     Special := True;
   end;
 
