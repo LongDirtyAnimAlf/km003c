@@ -832,7 +832,10 @@ Type
      * \ref libusb_has_capability().
      *)
     (** The libusb_has_capability() API is available. *)
-    LIBUSB_CAP_HAS_CAPABILITY = 0;
+    LIBUSB_CAP_HAS_CAPABILITY = $0000;
+    LIBUSB_CAP_HAS_HOTPLUG = $0001;
+    LIBUSB_CAP_HAS_HID_ACCESS = $0100;
+    LIBUSB_CAP_SUPPORTS_DETACH_KERNEL_DRIVER = $0101;
 
       (** \ingroup lib
        *  Log message levels.
@@ -850,6 +853,28 @@ Type
     LIBUSB_LOG_LEVEL_INFO    = 3;
     LIBUSB_LOG_LEVEL_DEBUG   = 4;
 
+  type
+    libusb_hotplug_event =cuint8;
+
+  const LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED = $01; //A device has been plugged in and is ready to use.
+  const LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT    = $02; //A device has left and is no longer available.
+
+  type
+    libusb_hotplug_flag=cuint8;
+
+  const LIBUSB_HOTPLUG_NO_FLAGS  = $00; //Default value when not using any flags.
+  const LIBUSB_HOTPLUG_ENUMERATE = $01; //Arm the callback and fire it for all matching currently attached devices.
+  const LIBUSB_HOTPLUG_MATCH_ANY = -1;
+
+  type
+    libusb_hotplug_callback_fn= function(ctx:Plibusb_context; device: Plibusb_device; event:libusb_hotplug_event; user_data:pointer):cint;
+    libusb_hotplug_callback_handle=cint;
+    Plibusb_hotplug_callback_handle=^libusb_hotplug_callback_handle;
+
+  function libusb_hotplug_register_callback(ctx:Plibusb_context; events:libusb_hotplug_event; flags:libusb_hotplug_flag; vendor_id, product_id, dev_class:cint; cb_fn:libusb_hotplug_callback_fn; user_data: pointer;
+                                                  handle:Plibusb_hotplug_callback_handle):cint;extdecl;external;
+  procedure libusb_hotplug_deregister_callback(ctx:Plibusb_context; handle:Plibusb_hotplug_callback_handle);extdecl;external;
+  function libusb_hotplug_get_user_data(ctx: Plibusb_context; callback_handle: Plibusb_hotplug_callback_handle): pointer; extdecl;external;
 
   function libusb_init(out ctx:Plibusb_context):cint;extdecl;external;
   procedure libusb_exit(ctx:Plibusb_context);extdecl;external;

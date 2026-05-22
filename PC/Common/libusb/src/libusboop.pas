@@ -59,6 +59,7 @@ Type
   TLibUsbContext = class
   private
     FContext : Plibusb_context;
+    hotplug_handle:libusb_hotplug_callback_handle;
   public
     Constructor Create;
     Destructor Destroy; override;
@@ -427,14 +428,54 @@ End;
 
 { TLibUsbContext }
 
+function hotplug_callback_test(ctx:Plibusb_context; device: Plibusb_device; event:libusb_hotplug_event; user_data:pointer):longint;
+var
+	libusb_handle:Plibusb_device_handle=nil;
+	desc:libusb_device_descriptor;
+	res:integer;
+
+begin
+  libusb_get_device_descriptor(device, desc);
+  case event of
+  	LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED:
+    begin
+      WriteLn('hotplug callback - device arrived');
+	    res:= libusb_open(device, libusb_handle);
+    	if (LIBUSB_SUCCESS <> res) then WriteLn('Could not open USB device')
+  	end;
+		LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT:
+    begin
+      WriteLn('hotplug callback - device left');
+    	if libusb_handle<>nil then
+      begin
+	      libusb_close(libusb_handle);
+	      libusb_handle:=nil;
+    	end
+    end;
+  	else WriteLn(Format('Unhandled hotplug event %d',[ event]));
+  end;
+  Result:=0;
+end;
+
+
 Constructor TLibUsbContext.Create;
+var
+  res:longint;
 Begin
   inherited Create;
   ELibUsb.Check(libusb_init(FContext),'Init');
+  if HasCapability(LIBUSB_CAP_HAS_HOTPLUG) then
+  begin
+    //res:=libusb_hotplug_register_callback(FContext, LIBUSB_HOTPLUG_EVENT_DEVICE_ARRIVED or LIBUSB_HOTPLUG_EVENT_DEVICE_LEFT, {LIBUSB_HOTPLUG_NO_FLAGS}LIBUSB_HOTPLUG_ENUMERATE, $5FC9,$0063,-1{=LIBUSB_HOTPLUG_MATCH_ANY}, @hotplug_callback_test, nil,@hotplug_handle);
+  end;
 End;
 
 Destructor TLibUsbContext.Destroy;
 Begin
+  if HasCapability(LIBUSB_CAP_HAS_HOTPLUG) then
+  begin
+    //if Assigned(@hotplug_handle) then libusb_hotplug_deregister_callback(FContext, @hotplug_handle);
+  end;
   libusb_exit(FContext);
   Inherited Destroy;
 End;

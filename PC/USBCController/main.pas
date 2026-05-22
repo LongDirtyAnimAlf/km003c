@@ -445,7 +445,10 @@ begin
   DataTimer.Interval:=200;
   DataTimer.OnTimer:=@DataTimerTimer;
 
-  ListView1.DoubleBuffered := True;
+  // Create HID manager
+  NewUSB:=TMyUSB.Create;
+  NewUSB.OnUSBDeviceChange:=@UpdateUSBDevice;
+  NewUSB.Enabled:=True;
 end;
 
 procedure TPowerbankMainForm.grpVADataResize(Sender: TObject);
@@ -1318,6 +1321,7 @@ end;
 
 procedure TPowerbankMainForm.FormDestroy(Sender: TObject);
 begin
+  NewUSB.Free;
   DUT.Free;
 end;
 
@@ -1666,24 +1670,26 @@ var
   id                    : integer;
   newdata               : packed array[0..4095] of byte;
 begin
-  result:=true;
+  result:=false;
 
-  KM003C_header.Raw:=0;
-
-  id:=0;
-
-  // Connect with KM003C
-
-  if result then
+  if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle) AND KM003CUSB.IsPresent) then
   begin
-    id:=KM003C_header.Ctrl.id;
-    KM003C_header.Raw:=0;
-    KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_CONNECT);
-    Inc(id);
-    KM003C_header.Ctrl.id:=id;
+    result:=true;
 
-    if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle)) then
+    KM003C_header.Raw:=0;
+
+    id:=0;
+
+    // Connect with KM003C
+
+    if result then
     begin
+      id:=KM003C_header.Ctrl.id;
+      KM003C_header.Raw:=0;
+      KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_CONNECT);
+      Inc(id);
+      KM003C_header.Ctrl.id:=id;
+
       result_code := OutEndPoint.Send(KM003C_header.Bytes,4,1000);
       KM003C_header.Raw:=0;
       result:=(result_code>0);
@@ -1700,23 +1706,20 @@ begin
         end;
       end;
     end;
-  end;
 
-  // All ok ?
-  // Perform the main command
+    // All ok ?
+    // Perform the main command
 
-  if result then
-  begin
-    // Send the command
-    id:=KM003C_header.Ctrl.id;
-    KM003C_header.Raw:=0;
-    KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_GET_DATA);
-    KM003C_header.Ctrl.att:=KM003CCommand;
-    Inc(id);
-    KM003C_header.Ctrl.id:=id;
-
-    if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle)) then
+    if result then
     begin
+      // Send the command
+      id:=KM003C_header.Ctrl.id;
+      KM003C_header.Raw:=0;
+      KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_GET_DATA);
+      KM003C_header.Ctrl.att:=KM003CCommand;
+      Inc(id);
+      KM003C_header.Ctrl.id:=id;
+
       result_code := OutEndPoint.Send(KM003C_header.Bytes,4,1000);
       KM003C_header.Raw:=0;
       result:=(result_code>0);
@@ -1746,20 +1749,17 @@ begin
         end;
       end;
     end;
-  end;
 
-  // Disconnect from KM003C
+    // Disconnect from KM003C
 
-  if result then
-  begin
-    id:=KM003C_header.Ctrl.id;
-    KM003C_header.Raw:=0;
-    KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_DISCONNECT);
-    Inc(id);
-    KM003C_header.Ctrl.id:=id;
-
-    if (Assigned(KM003CUSB) AND Assigned(KM003CUSB.Handle)) then
+    if result then
     begin
+      id:=KM003C_header.Ctrl.id;
+      KM003C_header.Raw:=0;
+      KM003C_header.Ctrl.typ:=Ord(TKM003CCtrlMessage.CMD_DISCONNECT);
+      Inc(id);
+      KM003C_header.Ctrl.id:=id;
+
       result_code := OutEndPoint.Send(KM003C_header.Bytes,4,1000);
       KM003C_header.Raw:=0;
       result:=(result_code>0);
@@ -1796,7 +1796,7 @@ begin
 
   FillChar({%H-}newdata,4096,0);
 
-  if Assigned(NewKM003C) then
+  if (Assigned(NewKM003C) AND Assigned(NewKM003C.HidCtrl) AND NewKM003C.HidCtrl.IsPluggedIn) then
   begin
     // HID
     KM003C_header.Raw:=0;
@@ -2113,9 +2113,6 @@ begin
 
   if Assigned(NewKM003C) then NewKM003C.Free;
   NewKM003C:=nil;
-
-  if Assigned(NewUSB) then NewUSB.Free;
-  NewUSB:=nil;
 end;
 
 procedure TPowerbankMainForm.Connect(Sender: TObject);
@@ -2154,18 +2151,16 @@ begin
 
           OutEndPoint := TLibUsbBulkOutEndpoint.Create(DeviceInterface , DeviceInterface.FindEndpoint(EP_OUT));
           InEndPoint := TLibUsbBulkInEndpoint.Create(DeviceInterface , DeviceInterface.FindEndpoint(EP_IN));
+        end
+        else
+        begin
+          KM003CUSB.Free;
+          KM003CUSB:=nil;
         end;
       end;
     except
       USBDebugLog.Lines.Append('Could not reach device');
       KM003CUSB := nil;
-    end;
-
-    if (NOT Assigned(NewUSB)) then
-    begin
-      NewUSB:=TMyUSB.Create;
-      NewUSB.OnUSBDeviceChange:=@UpdateUSBDevice;
-      NewUSB.Enabled:=True;
     end;
 
     FillChar({%H-}newdata,4096,0);
@@ -2407,6 +2402,7 @@ begin
 
     if Assigned(NewKM003C) then
     begin
+      DataTimer.Enabled:=False;
       NewKM003C.Free;
       NewKM003C:=nil;
     end;
@@ -2415,6 +2411,7 @@ begin
     begin
       LocalDevice.Accepted:=True;
       NewKM003C:=LocalDevice;
+      if (NOT DataTimer.Enabled) then DataTimer.Enabled:=True;
     end;
 
   end;
