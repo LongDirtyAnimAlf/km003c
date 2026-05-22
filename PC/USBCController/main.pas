@@ -10,8 +10,9 @@ uses
   {$endif}
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
   Grids, Buttons, ComCtrls, ValEdit, Menus, TAGraph, TASeries, TASources,
-  TATools, TATransformations, Types, SynEdit, SynEditMiscClasses, libusb,
-  libusboop, fptimernew, dsLeds, usbcpd, usb, pddevice, lazserial;
+  TATools, TATransformations, TAIntervalSources, Types, SynEdit,
+  SynEditMiscClasses, libusb, libusboop, fptimernew, dsLeds, usbcpd, usb,
+  pddevice, lazserial;
 
 type
   TMyUSB = class(TUSB)
@@ -39,14 +40,21 @@ type
     btnGetSourceInfo: TButton;
     btnRcvRemoteEPRSource: TButton;
     btnPDMEPR: TButton;
+    ChartToolset1DataPointCrosshairTool1: TDataPointCrosshairTool;
+    ChartToolset1PanDragTool1: TPanDragTool;
+    ChartToolset1ZoomDragTool1: TZoomDragTool;
+    ChartToolset2: TChartToolset;
     chkChart: TCheckBox;
-    DataChart: TChart;
+    DateTimeIntervalChartSource2: TDateTimeIntervalChartSource;
+    MachineChart: TChart;
     miChartClean: TMenuItem;
+    MT4AuroScale: TAutoScaleAxisTransform;
+    MT3AutoScale: TAutoScaleAxisTransform;
+    MT3: TChartAxisTransformations;
+    MT4: TChartAxisTransformations;
+    NewCurrentSeries: TLineSeries;
+    NewVoltageSeries: TLineSeries;
     PopupChart: TPopupMenu;
-    VoltageSeries: TLineSeries;
-    CurrentSeries: TLineSeries;
-    ChartToolset1: TChartToolset;
-    ChartToolset1DataPointClickTool1: TDataPointClickTool;
     cmboSerialPorts: TComboBox;
     CommandOutputScreen: TSynEdit;
     dgFlags: TDrawGrid;
@@ -69,10 +77,6 @@ type
     HidePDGoodCRC: TMenuItem;
     ClearPDMessages: TMenuItem;
     HidePDCtrl: TMenuItem;
-    MT1: TAutoScaleAxisTransform;
-    MyTransform1: TChartAxisTransformations;
-    MyTransform2: TChartAxisTransformations;
-    MT2: TAutoScaleAxisTransform;
     PopupPDMessages: TPopupMenu;
     SourceEPRPDODrawGrid: TDrawGrid;
     SourcePDODrawGrid: TDrawGrid;
@@ -1835,7 +1839,7 @@ begin
     signed:=@normal;
     avalue:=signed^/1000000;
     RealVoltageDisplay.Value:=avalue;
-    if chkChart.Checked then VoltageSeries.Add(avalue);
+    if chkChart.Checked then NewVoltageSeries.Add(avalue);
 
     {$push}
     {$R-}
@@ -1844,7 +1848,7 @@ begin
     signed:=@normal;
     avalue:=signed^/1000000;
     RealCurrentDisplay.Value:=avalue;
-    if chkChart.Checked then CurrentSeries.Add(abs(avalue));
+    if chkChart.Checked then NewCurrentSeries.Add(abs(avalue));
 
     // INA228/9 datasheet LSB = 7.8125 m°C = 1000/128
     Temperature:=((sensordata.temp[1]*2000 + sensordata.temp[0]*1000/128)/1000);
@@ -2538,8 +2542,8 @@ end;
 
 procedure TPowerbankMainForm.miChartCleanClick(Sender: TObject);
 begin
-  VoltageSeries.Clear;
-  CurrentSeries.Clear;
+  NewVoltageSeries.Clear;
+  NewCurrentSeries.Clear;
 end;
 
 

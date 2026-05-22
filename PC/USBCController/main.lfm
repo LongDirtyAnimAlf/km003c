@@ -1,7 +1,7 @@
 object PowerbankMainForm: TPowerbankMainForm
-  Left = 458
+  Left = 262
   Height = 965
-  Top = 154
+  Top = 64
   Width = 1352
   Caption = 'CONSULAB Powerbank Tester V1.2'
   ClientHeight = 965
@@ -1642,7 +1642,17 @@ object PowerbankMainForm: TPowerbankMainForm
     TabOrder = 13
     OnClick = btnCleanLogsClick
   end
-  object DataChart: TChart
+  object chkChart: TCheckBox
+    Left = 185
+    Height = 19
+    Top = 216
+    Width = 96
+    Caption = 'Realtime Chart'
+    Checked = True
+    State = cbChecked
+    TabOrder = 14
+  end
+  object MachineChart: TChart
     AnchorSideLeft.Control = Owner
     AnchorSideTop.Control = PageControl1
     AnchorSideTop.Side = asrBottom
@@ -1656,97 +1666,81 @@ object PowerbankMainForm: TPowerbankMainForm
     Width = 1340
     AxisList = <    
       item
-        Grid.Visible = False
-        Intervals.MaxLength = 100
-        Intervals.Tolerance = 1
-        TickColor = clNavy
+        Intervals.Options = [aipGraphCoords, aipUseMaxLength, aipUseMinLength, aipUseNiceSteps]
         Marks.LabelBrush.Style = bsClear
         Minors = <>
-        Range.Max = 20
+        Range.Max = 25
         Range.UseMax = True
         Range.UseMin = True
+        Title.Distance = 10
         Title.LabelFont.Color = clAqua
         Title.LabelFont.Orientation = 900
         Title.LabelFont.Style = [fsBold]
         Title.Visible = True
-        Title.Caption = 'Voltage'
+        Title.Caption = 'Voltage [V]'
         Title.LabelBrush.Style = bsClear
-        Transformations = MyTransform1
+        Transformations = MT4
       end    
       item
-        Grid.Visible = False
         Alignment = calBottom
         Marks.Format = '%2:s'
         Marks.LabelBrush.Style = bsClear
+        Marks.Source = DateTimeIntervalChartSource2
         Marks.Style = smsLabel
         Minors = <>
+        Title.Distance = 8
+        Title.LabelFont.CharSet = ANSI_CHARSET
+        Title.LabelFont.Pitch = fpVariable
+        Title.LabelFont.Quality = fqDraft
+        Title.LabelFont.Style = [fsBold]
+        Title.Visible = True
+        Title.Caption = 'Time'
         Title.LabelBrush.Style = bsClear
       end    
       item
-        Grid.Visible = False
-        Intervals.Tolerance = 1
-        TickColor = clGreen
+        Intervals.Count = 10
+        Intervals.Options = [aipUseCount, aipUseMaxLength, aipUseMinLength, aipUseNiceSteps]
         Alignment = calRight
+        Group = 1
         Marks.LabelBrush.Style = bsClear
         Minors = <>
         Range.Max = 5
         Range.UseMax = True
         Range.UseMin = True
+        Title.Distance = 10
         Title.LabelFont.Color = clRed
         Title.LabelFont.Orientation = -900
         Title.LabelFont.Style = [fsBold]
         Title.Visible = True
-        Title.Caption = 'Current'
+        Title.Caption = 'Current [A]'
         Title.LabelBrush.Style = bsClear
-        Transformations = MyTransform2
+        Transformations = MT3
       end>
-    Foot.Brush.Color = clBtnFace
-    Foot.Font.Color = clBlue
-    Title.Brush.Color = clBtnFace
-    Title.Font.Color = clBlue
+    Legend.Alignment = laTopCenter
+    Legend.ColumnCount = 2
     Title.Text.Strings = (
       'TAChart'
     )
+    Toolset = ChartToolset2
     Anchors = [akTop, akLeft, akRight, akBottom]
     BorderSpacing.Left = 8
     BorderSpacing.Right = 4
     BorderSpacing.Bottom = 4
-    Color = clWhite
     PopupMenu = PopupChart
-    object VoltageSeries: TLineSeries
-      AxisIndexY = 0
-      LinePen.Color = clAqua
-      LinePen.Width = 2
-      Pointer.Brush.Color = clAqua
-      Pointer.OverrideColor = [ocBrush, ocPen]
-      Pointer.Pen.Color = clAqua
-      Pointer.Pen.Visible = False
-      Pointer.Style = psCircle
-      Pointer.Visible = True
-      ShowPoints = True
-    end
-    object CurrentSeries: TLineSeries
+    object NewCurrentSeries: TLineSeries
+      Title = 'Current'
+      AxisIndexX = 1
       AxisIndexY = 2
       LinePen.Color = clRed
-      LinePen.Width = 2
-      Pointer.Brush.Color = clRed
-      Pointer.OverrideColor = [ocBrush, ocPen]
-      Pointer.Pen.Color = clRed
-      Pointer.Pen.Visible = False
-      Pointer.Style = psCircle
-      Pointer.Visible = True
-      ShowPoints = True
+      LinePen.Width = 5
     end
-  end
-  object chkChart: TCheckBox
-    Left = 185
-    Height = 19
-    Top = 216
-    Width = 96
-    Caption = 'Realtime Chart'
-    Checked = True
-    State = cbChecked
-    TabOrder = 15
+    object NewVoltageSeries: TLineSeries
+      Title = 'Voltage'
+      AxisIndexX = 1
+      AxisIndexY = 0
+      LinePen.Color = clAqua
+      LinePen.Width = 5
+    end
   end
   object StoreTimer: TTimer
     Enabled = False
@@ -1780,32 +1774,53 @@ object PowerbankMainForm: TPowerbankMainForm
       OnClick = ClearPDMessagesClick
     end
   end
-  object ChartToolset1: TChartToolset
-    Left = 384
-    Top = 720
-    object ChartToolset1DataPointClickTool1: TDataPointClickTool
-      Shift = [ssLeft]
-      Targets = [nptPoint, nptCustom]
-    end
-  end
-  object MyTransform2: TChartAxisTransformations
-    Left = 448
-    Top = 720
-    object MT2: TAutoScaleAxisTransform
-    end
-  end
-  object MyTransform1: TChartAxisTransformations
-    Left = 504
-    Top = 720
-    object MT1: TAutoScaleAxisTransform
-    end
-  end
   object PopupChart: TPopupMenu
     Left = 118
     Top = 744
     object miChartClean: TMenuItem
       Caption = 'Clean'
       OnClick = miChartCleanClick
+    end
+  end
+  object MT3: TChartAxisTransformations
+    Left = 192
+    Top = 744
+    object MT3AutoScale: TAutoScaleAxisTransform
+    end
+  end
+  object MT4: TChartAxisTransformations
+    Left = 264
+    Top = 744
+    object MT4AuroScale: TAutoScaleAxisTransform
+    end
+  end
+  object DateTimeIntervalChartSource2: TDateTimeIntervalChartSource
+    Params.Count = 10
+    Params.MaxLength = 150
+    Params.MinLength = 20
+    Params.Options = [aipUseCount, aipUseMaxLength, aipUseMinLength, aipUseNiceSteps]
+    DateTimeFormat = 'hh:nn:ss'
+    Left = 336
+    Top = 744
+  end
+  object ChartToolset2: TChartToolset
+    Left = 432
+    Top = 744
+    object ChartToolset1DataPointCrosshairTool1: TDataPointCrosshairTool
+      Enabled = False
+      DistanceMode = cdmOnlyX
+      DrawingMode = tdmXor
+      CrosshairPen.Color = clRed
+      CrosshairPen.Style = psDash
+      CrosshairPen.Width = 2
+      Shape = ccsVertical
+    end
+    object ChartToolset1ZoomDragTool1: TZoomDragTool
+      Shift = [ssLeft]
+      Brush.Style = bsClear
+    end
+    object ChartToolset1PanDragTool1: TPanDragTool
+      Shift = [ssRight]
     end
   end
 end
