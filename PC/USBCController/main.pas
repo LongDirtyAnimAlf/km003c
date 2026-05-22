@@ -9,16 +9,9 @@ uses
   Windows,
   {$endif}
   Classes, SysUtils, Forms, Controls, Graphics, Dialogs, StdCtrls, ExtCtrls,
-  Grids, Buttons, ComCtrls, ValEdit, Menus, TAGraph, TASeries, Types,
-  SynEdit, SynEditMiscClasses,
-  libusb,
-  libusboop,
-  fptimernew,
-  dsLeds,
-  usbcpd,
-  usb,
-  pddevice,
-  lazserial;
+  Grids, Buttons, ComCtrls, ValEdit, Menus, TAGraph, TASeries, TASources,
+  TATools, TATransformations, Types, SynEdit, SynEditMiscClasses, libusb,
+  libusboop, fptimernew, dsLeds, usbcpd, usb, pddevice, lazserial;
 
 type
   TMyUSB = class(TUSB)
@@ -46,6 +39,14 @@ type
     btnGetSourceInfo: TButton;
     btnRcvRemoteEPRSource: TButton;
     btnPDMEPR: TButton;
+    chkChart: TCheckBox;
+    DataChart: TChart;
+    miChartClean: TMenuItem;
+    PopupChart: TPopupMenu;
+    VoltageSeries: TLineSeries;
+    CurrentSeries: TLineSeries;
+    ChartToolset1: TChartToolset;
+    ChartToolset1DataPointClickTool1: TDataPointClickTool;
     cmboSerialPorts: TComboBox;
     CommandOutputScreen: TSynEdit;
     dgFlags: TDrawGrid;
@@ -68,6 +69,10 @@ type
     HidePDGoodCRC: TMenuItem;
     ClearPDMessages: TMenuItem;
     HidePDCtrl: TMenuItem;
+    MT1: TAutoScaleAxisTransform;
+    MyTransform1: TChartAxisTransformations;
+    MyTransform2: TChartAxisTransformations;
+    MT2: TAutoScaleAxisTransform;
     PopupPDMessages: TPopupMenu;
     SourceEPRPDODrawGrid: TDrawGrid;
     SourcePDODrawGrid: TDrawGrid;
@@ -119,6 +124,7 @@ type
       State: TCustomDrawState; var DefaultDraw: Boolean);
     procedure ListView1KeyDown(Sender: TObject; var Key: Word;
       Shift: TShiftState);
+    procedure miChartCleanClick(Sender: TObject);
     procedure PDODrawGridButtonClick(Sender: TObject; aCol, aRow: Integer
       );
     procedure PDODrawGridDrawCell(Sender: TObject; aCol, aRow: Integer;
@@ -1829,6 +1835,7 @@ begin
     signed:=@normal;
     avalue:=signed^/1000000;
     RealVoltageDisplay.Value:=avalue;
+    if chkChart.Checked then VoltageSeries.Add(avalue);
 
     {$push}
     {$R-}
@@ -1837,6 +1844,7 @@ begin
     signed:=@normal;
     avalue:=signed^/1000000;
     RealCurrentDisplay.Value:=avalue;
+    if chkChart.Checked then CurrentSeries.Add(abs(avalue));
 
     // INA228/9 datasheet LSB = 7.8125 m°C = 1000/128
     Temperature:=((sensordata.temp[1]*2000 + sensordata.temp[0]*1000/128)/1000);
@@ -2528,6 +2536,11 @@ begin
   CommandOutputScreen.CaretY:=CommandOutputScreen.Lines.Count;
 end;
 
+procedure TPowerbankMainForm.miChartCleanClick(Sender: TObject);
+begin
+  VoltageSeries.Clear;
+  CurrentSeries.Clear;
+end;
 
 
 end.

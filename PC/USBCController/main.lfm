@@ -1,10 +1,10 @@
 object PowerbankMainForm: TPowerbankMainForm
-  Left = 146
-  Height = 754
-  Top = 140
+  Left = 458
+  Height = 965
+  Top = 154
   Width = 1352
   Caption = 'CONSULAB Powerbank Tester V1.2'
-  ClientHeight = 754
+  ClientHeight = 965
   ClientWidth = 1352
   LCLVersion = '4.6.0.0'
   OnClose = FormClose
@@ -316,17 +316,17 @@ object PowerbankMainForm: TPowerbankMainForm
     AnchorSideBottom.Control = Owner
     AnchorSideBottom.Side = asrBottom
     Left = 8
-    Height = 338
+    Height = 288
     Top = 408
     Width = 1132
     ActivePage = TabSheet3
-    Anchors = [akTop, akLeft, akRight, akBottom]
+    Anchors = [akTop, akLeft, akRight]
     BorderSpacing.Around = 8
     TabIndex = 1
     TabOrder = 4
     object TabSheet1: TTabSheet
       Caption = 'PD details'
-      ClientHeight = 310
+      ClientHeight = 260
       ClientWidth = 1124
       object GroupBattery: TGroupBox
         AnchorSideLeft.Control = TabSheet1
@@ -690,11 +690,11 @@ object PowerbankMainForm: TPowerbankMainForm
     end
     object TabSheet3: TTabSheet
       Caption = 'PD messages'
-      ClientHeight = 310
+      ClientHeight = 260
       ClientWidth = 1124
       object ListView1: TListView
         Left = 0
-        Height = 310
+        Height = 260
         Top = 0
         Width = 1124
         Align = alClient
@@ -743,11 +743,11 @@ object PowerbankMainForm: TPowerbankMainForm
     end
     object TabSheet4: TTabSheet
       Caption = 'Events'
-      ClientHeight = 310
+      ClientHeight = 260
       ClientWidth = 1124
       inline CommandOutputScreen: TSynEdit
         Left = 0
-        Height = 310
+        Height = 260
         Top = 0
         Width = 1124
         Align = alClient
@@ -1240,11 +1240,11 @@ object PowerbankMainForm: TPowerbankMainForm
     end
     object TabSheet2: TTabSheet
       Caption = 'PD debug'
-      ClientHeight = 310
+      ClientHeight = 260
       ClientWidth = 1124
       object GroupLogs: TGroupBox
         Left = 216
-        Height = 302
+        Height = 252
         Top = 0
         Width = 900
         Align = alClient
@@ -1259,13 +1259,13 @@ object PowerbankMainForm: TPowerbankMainForm
         ChildSizing.ShrinkVertical = crsHomogenousChildResize
         ChildSizing.Layout = cclLeftToRightThenTopToBottom
         ChildSizing.ControlsPerLine = 3
-        ClientHeight = 282
+        ClientHeight = 232
         ClientWidth = 896
         TabOrder = 0
         object USBComLog: TMemo
           AnchorSideBottom.Side = asrBottom
           Left = 0
-          Height = 282
+          Height = 232
           Top = 0
           Width = 299
           ScrollBars = ssAutoVertical
@@ -1275,7 +1275,7 @@ object PowerbankMainForm: TPowerbankMainForm
           AnchorSideRight.Side = asrBottom
           AnchorSideBottom.Side = asrBottom
           Left = 299
-          Height = 282
+          Height = 232
           Top = 0
           Width = 298
           ScrollBars = ssAutoVertical
@@ -1284,7 +1284,7 @@ object PowerbankMainForm: TPowerbankMainForm
         object USBDebugLog: TMemo
           AnchorSideBottom.Side = asrBottom
           Left = 597
-          Height = 282
+          Height = 232
           Top = 0
           Width = 299
           ScrollBars = ssAutoVertical
@@ -1293,7 +1293,7 @@ object PowerbankMainForm: TPowerbankMainForm
       end
       object ListBox1: TListBox
         Left = 4
-        Height = 294
+        Height = 244
         Top = 8
         Width = 204
         Align = alLeft
@@ -1620,9 +1620,9 @@ object PowerbankMainForm: TPowerbankMainForm
     end
   end
   object btnPDMEPR: TButton
-    Left = 200
+    Left = 176
     Height = 21
-    Top = 248
+    Top = 360
     Width = 80
     Caption = 'PDM set EPR'
     TabOrder = 11
@@ -1642,6 +1642,112 @@ object PowerbankMainForm: TPowerbankMainForm
     TabOrder = 13
     OnClick = btnCleanLogsClick
   end
+  object DataChart: TChart
+    AnchorSideLeft.Control = Owner
+    AnchorSideTop.Control = PageControl1
+    AnchorSideTop.Side = asrBottom
+    AnchorSideRight.Control = Owner
+    AnchorSideRight.Side = asrBottom
+    AnchorSideBottom.Control = Owner
+    AnchorSideBottom.Side = asrBottom
+    Left = 8
+    Height = 257
+    Top = 704
+    Width = 1340
+    AxisList = <    
+      item
+        Grid.Visible = False
+        Intervals.MaxLength = 100
+        Intervals.Tolerance = 1
+        TickColor = clNavy
+        Marks.LabelBrush.Style = bsClear
+        Minors = <>
+        Range.Max = 20
+        Range.UseMax = True
+        Range.UseMin = True
+        Title.LabelFont.Color = clAqua
+        Title.LabelFont.Orientation = 900
+        Title.LabelFont.Style = [fsBold]
+        Title.Visible = True
+        Title.Caption = 'Voltage'
+        Title.LabelBrush.Style = bsClear
+        Transformations = MyTransform1
+      end    
+      item
+        Grid.Visible = False
+        Alignment = calBottom
+        Marks.Format = '%2:s'
+        Marks.LabelBrush.Style = bsClear
+        Marks.Style = smsLabel
+        Minors = <>
+        Title.LabelBrush.Style = bsClear
+      end    
+      item
+        Grid.Visible = False
+        Intervals.Tolerance = 1
+        TickColor = clGreen
+        Alignment = calRight
+        Marks.LabelBrush.Style = bsClear
+        Minors = <>
+        Range.Max = 5
+        Range.UseMax = True
+        Range.UseMin = True
+        Title.LabelFont.Color = clRed
+        Title.LabelFont.Orientation = -900
+        Title.LabelFont.Style = [fsBold]
+        Title.Visible = True
+        Title.Caption = 'Current'
+        Title.LabelBrush.Style = bsClear
+        Transformations = MyTransform2
+      end>
+    Foot.Brush.Color = clBtnFace
+    Foot.Font.Color = clBlue
+    Title.Brush.Color = clBtnFace
+    Title.Font.Color = clBlue
+    Title.Text.Strings = (
+      'TAChart'
+    )
+    Anchors = [akTop, akLeft, akRight, akBottom]
+    BorderSpacing.Left = 8
+    BorderSpacing.Right = 4
+    BorderSpacing.Bottom = 4
+    Color = clWhite
+    PopupMenu = PopupChart
+    object VoltageSeries: TLineSeries
+      AxisIndexY = 0
+      LinePen.Color = clAqua
+      LinePen.Width = 2
+      Pointer.Brush.Color = clAqua
+      Pointer.OverrideColor = [ocBrush, ocPen]
+      Pointer.Pen.Color = clAqua
+      Pointer.Pen.Visible = False
+      Pointer.Style = psCircle
+      Pointer.Visible = True
+      ShowPoints = True
+    end
+    object CurrentSeries: TLineSeries
+      AxisIndexY = 2
+      LinePen.Color = clRed
+      LinePen.Width = 2
+      Pointer.Brush.Color = clRed
+      Pointer.OverrideColor = [ocBrush, ocPen]
+      Pointer.Pen.Color = clRed
+      Pointer.Pen.Visible = False
+      Pointer.Style = psCircle
+      Pointer.Visible = True
+      ShowPoints = True
+    end
+  end
+  object chkChart: TCheckBox
+    Left = 185
+    Height = 19
+    Top = 216
+    Width = 96
+    Caption = 'Realtime Chart'
+    Checked = True
+    State = cbChecked
+    TabOrder = 15
+  end
   object StoreTimer: TTimer
     Enabled = False
     Left = 1029
@@ -1657,8 +1763,8 @@ object PowerbankMainForm: TPowerbankMainForm
     Top = 96
   end
   object PopupPDMessages: TPopupMenu
-    Left = 72
-    Top = 336
+    Left = 48
+    Top = 504
     object HidePDGoodCRC: TMenuItem
       AutoCheck = True
       Caption = 'Hide GoodCRC'
@@ -1672,6 +1778,34 @@ object PowerbankMainForm: TPowerbankMainForm
     object ClearPDMessages: TMenuItem
       Caption = 'Clear'
       OnClick = ClearPDMessagesClick
+    end
+  end
+  object ChartToolset1: TChartToolset
+    Left = 384
+    Top = 720
+    object ChartToolset1DataPointClickTool1: TDataPointClickTool
+      Shift = [ssLeft]
+      Targets = [nptPoint, nptCustom]
+    end
+  end
+  object MyTransform2: TChartAxisTransformations
+    Left = 448
+    Top = 720
+    object MT2: TAutoScaleAxisTransform
+    end
+  end
+  object MyTransform1: TChartAxisTransformations
+    Left = 504
+    Top = 720
+    object MT1: TAutoScaleAxisTransform
+    end
+  end
+  object PopupChart: TPopupMenu
+    Left = 118
+    Top = 744
+    object miChartClean: TMenuItem
+      Caption = 'Clean'
+      OnClick = miChartCleanClick
     end
   end
 end
