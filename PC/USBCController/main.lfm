@@ -1820,9 +1820,9 @@ object PowerbankMainForm: TPowerbankMainForm
     end
   end
   object DateTimeIntervalChartSource2: TDateTimeIntervalChartSource
-    Params.Count = 10
-    Params.MaxLength = 150
-    Params.MinLength = 20
+    Params.Count = 8
+    Params.MaxLength = 500
+    Params.MinLength = 150
     Params.Options = [aipUseCount, aipUseMaxLength, aipUseMinLength, aipUseNiceSteps]
     DateTimeFormat = 'hh:nn:ss'
     Left = 336

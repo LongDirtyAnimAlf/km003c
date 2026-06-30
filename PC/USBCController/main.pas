@@ -1855,6 +1855,7 @@ var
   newdata               : packed array[0..4095] of byte;
   avalue                : double;
   logV, logI            : double;
+  ts                    : TDateTime;
   signed                : ^int32;
   normal                : int32;
   success               : boolean;
@@ -1889,6 +1890,7 @@ begin
 
   if success then
   begin
+    ts:=Now; // single timestamp for this sample (chart X and CSV)
     move(newdata,sensordata,SizeOf(TKM003CSensorData));
     {$push}
     {$R-}
@@ -1898,7 +1900,7 @@ begin
     avalue:=signed^/1000000;
     logV:=avalue;
     RealVoltageDisplay.Value:=avalue;
-    if chkChart.Checked then NewVoltageSeries.Add(avalue);
+    if chkChart.Checked then NewVoltageSeries.AddXY(ts,avalue);
 
     {$push}
     {$R-}
@@ -1909,7 +1911,7 @@ begin
     if chkInvertCurrent.Checked then avalue:=-avalue; // user-selected current direction (+/-)
     logI:=avalue;
     RealCurrentDisplay.Value:=avalue;
-    if chkChart.Checked then NewCurrentSeries.Add(abs(avalue));
+    if chkChart.Checked then NewCurrentSeries.AddXY(ts,abs(avalue));
 
     // INA228/9 datasheet LSB = 7.8125 m°C = 1000/128
     Temperature:=((sensordata.temp[1]*2000 + sensordata.temp[0]*1000/128)/1000);
@@ -1919,7 +1921,7 @@ begin
     begin
       try
         WriteLn(CSVLogFile,Format('%s,%.4f,%.4f,%.4f,%.2f',
-          [FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz',Now),logV,logI,logV*logI,Temperature],CSVFmt));
+          [FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz',ts),logV,logI,logV*logI,Temperature],CSVFmt));
         Flush(CSVLogFile);
       except
         on E: Exception do
