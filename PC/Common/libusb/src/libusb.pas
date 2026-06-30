@@ -107,9 +107,12 @@ Type
     tv_usec : __suseconds_t;
   End;
 
+  {$ifdef windows}
+  // mingw printf shims, only needed by the statically linked Windows libusb-1.0.a
   function __mingw_vsnprintf(str:pansichar;count:ptrint;format:pansichar{;Args:Array of const}):longint; cdecl;
   function __mingw_vsprintf(str:pansichar;format:pansichar{;Args:Array of const}):longint; cdecl;
   function __mingw_vsscanf(str:pansichar;format:pansichar{;Args:Array of const}):longint; cdecl;
+  {$endif}
 
   function udivdi3(num, den: uint64): uint64; cdecl;
   function udivmoddi4(a, b: UInt64; var c: UInt64): UInt64; cdecl;
@@ -1406,6 +1409,7 @@ Type
       langid, data, cuint16(length), 1000);
   End;
 
+  {$ifdef windows}
   function vsnprintf_crt(str:pansichar;count:ptrint;format:pansichar;const v:array of const):longint; cdecl; external name '_vsnprintf';
   function vsprintf_crt(str:pansichar;format:pansichar;const v:array of const):longint; cdecl; external name 'vsprintf';
   function vsscanf_crt(str:pansichar;count:ptrint;format:pansichar;const v:array of const):longint; cdecl; external name 'vsscanf';
@@ -1424,6 +1428,7 @@ Type
   asm
    jmp vsscanf_crt
   end;
+  {$endif}
 
   // unsigned long __udivdi3 (unsigned long a, unsigned long b)
   function udivdi3(num, den: uint64): uint64; cdecl;

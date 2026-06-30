@@ -64,5 +64,8 @@ Temporary Items
 *.log
 backup/
 
+# CSV measurement logs produced by the datalogger
+powerz_log_*.csv
+
 lib/
 bin/
