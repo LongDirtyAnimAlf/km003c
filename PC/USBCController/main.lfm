@@ -1661,6 +1661,14 @@ object PowerbankMainForm: TPowerbankMainForm
     TabOrder = 15
     OnClick = chkLogCSVClick
   end
+  object chkInvertCurrent: TCheckBox
+    Left = 185
+    Height = 19
+    Top = 384
+    Width = 130
+    Caption = 'Invert current'
+    TabOrder = 16
+  end
   object SaveDialogCSV: TSaveDialog
     Title = 'Save measurement log as CSV'
     DefaultExt = '.csv'

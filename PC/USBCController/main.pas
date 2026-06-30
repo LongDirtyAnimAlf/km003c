@@ -46,6 +46,7 @@ type
     ChartToolset2: TChartToolset;
     chkChart: TCheckBox;
     chkLogCSV: TCheckBox;
+    chkInvertCurrent: TCheckBox;
     SaveDialogCSV: TSaveDialog;
     DateTimeIntervalChartSource2: TDateTimeIntervalChartSource;
     MachineChart: TChart;
@@ -1905,6 +1906,7 @@ begin
     {$pop}
     signed:=@normal;
     avalue:=signed^/1000000;
+    if chkInvertCurrent.Checked then avalue:=-avalue; // user-selected current direction (+/-)
     logI:=avalue;
     RealCurrentDisplay.Value:=avalue;
     if chkChart.Checked then NewCurrentSeries.Add(abs(avalue));
@@ -1997,6 +1999,7 @@ begin
       {$pop}
       signed:=@normal;
       avalue:=signed^/1000;
+      if chkInvertCurrent.Checked then avalue:=-avalue; // match DataTimer current direction (+/-)
       RealCurrentDisplay.Value:=avalue;
 
       avalue:=(KM003C_packet_header.Status.cc1_mV)/1000;
