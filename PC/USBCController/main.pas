@@ -45,6 +45,8 @@ type
     ChartToolset1ZoomDragTool1: TZoomDragTool;
     ChartToolset2: TChartToolset;
     chkChart: TCheckBox;
+    chkLogCSV: TCheckBox;
+    SaveDialogCSV: TSaveDialog;
     DateTimeIntervalChartSource2: TDateTimeIntervalChartSource;
     MachineChart: TChart;
     miChartClean: TMenuItem;
@@ -114,6 +116,7 @@ type
     procedure btnGetSourceInfoClick({%H-}Sender: TObject);
     procedure btnGetPPSStatusClick({%H-}Sender: TObject);
     procedure btnPDMEPRClick(Sender: TObject);
+    procedure chkLogCSVClick(Sender: TObject);
     procedure ClearPDMessagesClick(Sender: TObject);
     procedure DataEditKeyPress(Sender: TObject; var Key: char);
     procedure dgFlagsDrawCell(Sender: TObject; aCol, aRow: Integer;
@@ -144,6 +147,10 @@ type
       var Special: boolean; Markup: TSynSelectedColor);
   private
     LocalFS             : TFormatSettings;
+
+    CSVLogFile          : TextFile;
+    CSVLogActive        : boolean;
+    CSVFmt              : TFormatSettings;
 
     FMessageConfirmed   : boolean;
 
@@ -283,6 +290,11 @@ begin
   LocalFS.LongTimeFormat:='hh:nn:ss';
   LocalFS.DecimalSeparator:=',';
   LocalFS.ListSeparator:=';';
+
+  // Fixed locale-independent formatting for the CSV log (always '.' decimals)
+  CSVFmt:=DefaultFormatSettings;
+  CSVFmt.DecimalSeparator:='.';
+  CSVLogActive:=false;
 
   DUT:=TUSBPDDevice.Create;
   DUT.Cleanup;
@@ -892,6 +904,45 @@ begin
   USBDebugLog.Lines.Clear;
 end;
 
+procedure TPowerbankMainForm.chkLogCSVClick(Sender: TObject);
+begin
+  if chkLogCSV.Checked then
+  begin
+    if CSVLogActive then exit; // already logging
+    // Suggest a timestamped default name, but let the user pick the path
+    SaveDialogCSV.FileName:='powerz_log_'+FormatDateTime('yyyymmdd_hhnnss',Now)+'.csv';
+    if SaveDialogCSV.Execute then
+    begin
+      AssignFile(CSVLogFile,SaveDialogCSV.FileName);
+      try
+        Rewrite(CSVLogFile);
+        WriteLn(CSVLogFile,'timestamp,voltage_V,current_A,power_W,temp_C');
+        Flush(CSVLogFile);
+        CSVLogActive:=true;
+        USBDebugLog.Lines.Append('CSV logging started: '+SaveDialogCSV.FileName);
+      except
+        on E: Exception do
+        begin
+          CSVLogActive:=false;
+          chkLogCSV.Checked:=false;
+          MessageDlg('Could not open log file:'+chr(13)+E.Message,mtError,[mbOK],0);
+        end;
+      end;
+    end
+    else
+      chkLogCSV.Checked:=false; // user cancelled the save dialog
+  end
+  else
+  begin
+    if CSVLogActive then
+    begin
+      CloseFile(CSVLogFile);
+      CSVLogActive:=false;
+      USBDebugLog.Lines.Append('CSV logging stopped.');
+    end;
+  end;
+end;
+
 procedure TPowerbankMainForm.btnConnectKC003CClick(Sender: TObject);
 begin
   TButton(Sender).Enabled:=false;
@@ -1331,6 +1382,11 @@ end;
 
 procedure TPowerbankMainForm.FormDestroy(Sender: TObject);
 begin
+  if CSVLogActive then
+  begin
+    CloseFile(CSVLogFile);
+    CSVLogActive:=false;
+  end;
   NewUSB.Free;
   DUT.Free;
 end;
@@ -1797,6 +1853,7 @@ var
   KM003C_header         : TKM003CMsgHeader;
   newdata               : packed array[0..4095] of byte;
   avalue                : double;
+  logV, logI            : double;
   signed                : ^int32;
   normal                : int32;
   success               : boolean;
@@ -1838,6 +1895,7 @@ begin
     {$pop}
     signed:=@normal;
     avalue:=signed^/1000000;
+    logV:=avalue;
     RealVoltageDisplay.Value:=avalue;
     if chkChart.Checked then NewVoltageSeries.Add(avalue);
 
@@ -1847,11 +1905,30 @@ begin
     {$pop}
     signed:=@normal;
     avalue:=signed^/1000000;
+    logI:=avalue;
     RealCurrentDisplay.Value:=avalue;
     if chkChart.Checked then NewCurrentSeries.Add(abs(avalue));
 
     // INA228/9 datasheet LSB = 7.8125 m°C = 1000/128
     Temperature:=((sensordata.temp[1]*2000 + sensordata.temp[0]*1000/128)/1000);
+
+    // Append one row to the CSV log (locale-independent '.' decimals)
+    if CSVLogActive then
+    begin
+      try
+        WriteLn(CSVLogFile,Format('%s,%.4f,%.4f,%.4f,%.2f',
+          [FormatDateTime('yyyy-mm-dd hh:nn:ss.zzz',Now),logV,logI,logV*logI,Temperature],CSVFmt));
+        Flush(CSVLogFile);
+      except
+        on E: Exception do
+        begin
+          CloseFile(CSVLogFile);
+          CSVLogActive:=false;
+          chkLogCSV.Checked:=false;
+          USBDebugLog.Lines.Append('CSV logging stopped (write error): '+E.Message);
+        end;
+      end;
+    end;
 
     avalue:=(sensordata.V_dp)/10000;
     VdpVoltageDisplay.Value:=(avalue);

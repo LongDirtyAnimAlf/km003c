@@ -1646,11 +1646,28 @@ object PowerbankMainForm: TPowerbankMainForm
     Left = 185
     Height = 19
     Top = 216
-    Width = 96
+    Width = 130
     Caption = 'Realtime Chart'
     Checked = True
     State = cbChecked
     TabOrder = 14
+  end
+  object chkLogCSV: TCheckBox
+    Left = 185
+    Height = 19
+    Top = 238
+    Width = 130
+    Caption = 'Log to CSV'
+    TabOrder = 15
+    OnClick = chkLogCSVClick
+  end
+  object SaveDialogCSV: TSaveDialog
+    Title = 'Save measurement log as CSV'
+    DefaultExt = '.csv'
+    Filter = 'CSV files|*.csv|All files|*.*'
+    Options = [ofOverwritePrompt, ofPathMustExist, ofEnableSizing, ofViewDetail]
+    Left = 290
+    Top = 240
   end
   object MachineChart: TChart
     AnchorSideLeft.Control = Owner
