@@ -209,7 +209,7 @@ type
     FOvlRead: TOverlapped;
     FReadEvent : THandle;
     FOvlWrite: TOverlapped;
-
+    FWriteEvent : THandle;
     // internal properties part
     FAttributes: THIDDAttributes;
     FPnPInfo: TJvHidPnPInfo;
@@ -1010,6 +1010,7 @@ begin
   FHidOverlappedRead := INVALID_HANDLE_VALUE;
   FHidOverlappedWrite := INVALID_HANDLE_VALUE;
   FReadEvent := CreateEvent(Nil, True, False, Nil);
+  FWriteEvent := CreateEvent(Nil, True, False, Nil);
   FVendorName := '';
   FProductName := '';
   FSerialNumber := '';
@@ -1088,6 +1089,7 @@ begin
   CloseFileEx(omhWrite);
 
   if (FReadEvent<>INVALID_HANDLE_VALUE) then CloseHandle(FReadEvent);
+  if (FWriteEvent<>INVALID_HANDLE_VALUE) then CloseHandle(FWriteEvent);
 
   // free the data which needs special handling
   if FPreparsedData <> nil then
@@ -1875,10 +1877,65 @@ begin
 end;
 
 function TJvHidDevice.WriteFile(var Report; ToWrite: DWORD; var BytesWritten: DWORD): Boolean;
+var
+  LocalError  : DWORD;
+  LocalRes    : DWORD;
 begin
   Result := False;
   if OpenFile then
-    Result := Windows.WriteFile(HidFileHandle, Report, ToWrite, BytesWritten, nil);
+  begin
+    FOvlWrite := Default(TOverlapped);
+    //FOvlWrite.Internal := STATUS_PENDING;
+    //Always use Manual-Reset (True) for Overlapped events
+    ResetEvent(FWriteEvent);
+    FOvlWrite.hEvent := FWriteEvent;
+
+    Result := Windows.WriteFile(HidFileHandle, Report, ToWrite, BytesWritten, @FOvlWrite);
+
+    if (NOT Result) then
+    begin
+      LocalError := GetLastError;
+      if LocalError = ERROR_IO_PENDING then
+      begin
+        LocalRes := WaitForSingleObject(FOvlWrite.hEvent, 100);
+        if LocalRes = WAIT_OBJECT_0 then
+        begin
+          Result := GetOverlappedResult(HidOverlappedWrite, FOvlWrite, BytesWritten, False);
+          if (NOT Result) then
+          begin
+            FErr := GetLastError;
+          end;
+        end
+        else
+        if LocalRes = WAIT_TIMEOUT then
+        begin
+          // Timeout or Error - WE MUST CANCEL SAFELY
+          CancelIOEx(omhWrite);
+          // Crucial: Wait for the OS to acknowledge the cancellation
+          // to ensure the 'Report' buffer is no longer being accessed by the kernel.
+          Result := GetOverlappedResult(HidOverlappedWrite, FOvlWrite, BytesWritten, True);
+          FErr := ERROR_TIMEOUT;
+        end
+        else
+        begin
+          //  Sever (unknown) error - WE MUST CANCEL SAFELY
+          CancelIOEx(omhRead);
+          // Crucial: Wait for the OS to acknowledge the cancellation
+          // to ensure the 'Report' buffer is no longer being accessed by the kernel.
+          Result := GetOverlappedResult(HidOverlappedWrite, FOvlWrite, BytesWritten, True);
+          FErr := GetLastError;
+          //Result := False;
+        end;
+      end
+      else
+      begin
+        FErr := LocalError;
+        Result := (LocalError = ERROR_HANDLE_EOF); // EOF is technically a success in some HID contexts
+      end;
+    end
+    else
+      Result := True; // Read completed immediately
+  end;
 end;
 
 // the TOverlapped structure is not needed externally
@@ -1931,12 +1988,12 @@ begin
   Result := False;
   if not OpenFileEx(omhRead) then Exit;
 
-  // 1. Always use Manual-Reset (True) for Overlapped events
-  ResetEvent(FReadEvent);
   FOvlRead := Default(TOverlapped);
+  FOvlRead.Internal := STATUS_PENDING;
+
+  //Always use Manual-Reset (True) for Overlapped events
+  ResetEvent(FReadEvent);
   FOvlRead.hEvent := FReadEvent;
-  //FOvlRead.hEvent := CreateEvent(Nil, True, False, Nil);
-  //if FOvlRead.hEvent = 0 then Exit;
 
   try
     if not Windows.ReadFile(HidOverlappedRead, Report, ToRead, BytesRead, @FOvlRead) then
@@ -1951,20 +2008,30 @@ begin
           //BytesRead:=GetOverlappedReadResult;
           //Result:=(BytesRead>0);
           Result := GetOverlappedResult(HidOverlappedRead, FOvlRead, BytesRead, False);
-          if (NOT Result) then FErr := GetLastError;
+          if (NOT Result) then
+          begin
+            FErr := GetLastError;
+          end;
         end
         else
+        if LocalRes = WAIT_TIMEOUT then
         begin
           // Timeout or Error - WE MUST CANCEL SAFELY
           CancelIOEx(omhRead);
           // Crucial: Wait for the OS to acknowledge the cancellation
           // to ensure the 'Report' buffer is no longer being accessed by the kernel.
-          //GetOverlappedResult(HidOverlappedRead, FOvlRead, BytesRead, True);
-          if LocalRes = WAIT_TIMEOUT then
-            FErr := ERROR_TIMEOUT
-          else
-            FErr := GetLastError;
-          Result := False;
+          Result := GetOverlappedResult(HidOverlappedRead, FOvlRead, BytesRead, True);
+          FErr := ERROR_TIMEOUT;
+        end
+        else
+        begin
+          //  Sever (unknown) error - WE MUST CANCEL SAFELY
+          CancelIOEx(omhRead);
+          // Crucial: Wait for the OS to acknowledge the cancellation
+          // to ensure the 'Report' buffer is no longer being accessed by the kernel.
+          Result := GetOverlappedResult(HidOverlappedRead, FOvlRead, BytesRead, True);
+          FErr := GetLastError;
+          //Result := False;
         end;
       end
       else
@@ -1980,75 +2047,6 @@ begin
     //FOvlRead.hEvent := 0;
   end;
 end;
-
-(*
-function TJvHidDevice.ReadFileTimeOut(var Report; const ToRead: DWORD; var BytesRead: DWORD; const TimeOut:DWORD): Boolean;
-var
-  Success    : boolean;
-  Err_read   : DWORD;
-  Err_ovl    : DWORD;
-  Res        : DWORD;
-begin
-  Result:=False;
-
-  Success:=OpenFileEx(omhRead);
-
-  if Success then
-  begin
-    FOvlRead:=Default(TOverlapped);
-    FOvlRead.hEvent:=CreateEvent(Nil, False, False, Nil);
-
-    Success := Windows.ReadFile(HidOverlappedRead, Report, ToRead, BytesRead, @FOvlRead);
-
-    Err_read := GetLastError;
-
-    if (NOT Success) then
-    begin
-      case Err_read of
-        ERROR_HANDLE_EOF:
-          begin
-            Success:=True;
-          end;
-        ERROR_IO_PENDING:
-          begin
-            Res:=WaitForSingleObject(FOvlRead.hEvent, TimeOut);
-            Success:=(Res=WAIT_OBJECT_0);
-            if Success then
-            begin
-              Success:=GetOverlappedResult(HidOverlappedRead, FOvlRead, BytesRead, False);
-              if (NOT Success) then
-              begin
-                Err_ovl := GetLastError;
-                case Err_ovl of
-                  ERROR_HANDLE_EOF:
-                    begin
-                      Success:=True;
-                    end;
-                  else
-                  begin
-                    FErr:=Err_ovl;
-                    CancelIOEx(omhRead);
-                  end;
-                end;
-              end;
-            end
-            else
-            begin
-              FErr:=Res;
-              CancelIOEx(omhRead);
-            end;
-          end;
-        else
-        begin
-          FErr:=Err_read;
-        end;
-      end;
-    end;
-    if (FOvlRead.hEvent<>INVALID_HANDLE_VALUE) then CloseHandle(FOvlRead.hEvent);
-  end;
-  Result:=Success;
-end;
-*)
 
 function TJvHidDevice.CheckOut: Boolean;
 begin
@@ -2170,6 +2168,7 @@ begin
 
       Free; // Always free, which will kill TJvHidDevices which are not checked out
     end;
+    HidDev := nil;
   end;
   FList.Free;
 

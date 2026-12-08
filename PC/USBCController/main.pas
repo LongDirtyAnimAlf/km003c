@@ -251,6 +251,9 @@ Const
   ConfigUSBInterface           = 0;
   ConfigUSBAltInterface        = 0;
 
+  IBUSCOLOR                    = TColor($4040FF);
+  VBUSCOLOR                    = TColor($80FF80);
+
 function ChangeBrightness(lIn: tColor; factor:double): TColor;
 var
   lR,lG,lB: byte;
@@ -296,19 +299,32 @@ begin
   with RealVoltageDisplay do
   begin
     Parent:=grpVAData;
-    OnColor:=clAqua;
+    OnColor:=VBUSCOLOR;
     OffColor:=ChangeBrightness(OnColor,0.1);
     DisplayCount:=6;
+    Hint:='VBUS';
+    ShowHint:=True;
   end;
+  NewVoltageSeries.SeriesColor:=VBUSCOLOR;
+  NewVoltageSeries.LinePen.Color:=VBUSCOLOR;
+  MachineChart.LeftAxis.Title.LabelFont.Color:=VBUSCOLOR;
+  MachineChart.LeftAxis.Marks.LabelFont.Color:=VBUSCOLOR;
+
   RealCurrentDisplay:=TdsSevenSegmentMultiDisplay.Create(grpVAData);
   with RealCurrentDisplay do
   begin
     Parent:=grpVAData;
-    OnColor:=clRed;
+    OnColor:=IBUSCOLOR;
     OffColor:=ChangeBrightness(OnColor,0.1);
     SignDigit:=True;
     DisplayCount:=6;
+    Hint:='IBUS';
+    ShowHint:=True;
   end;
+  NewCurrentSeries.SeriesColor:=IBUSCOLOR;
+  NewCurrentSeries.LinePen.Color:=IBUSCOLOR;
+  MachineChart.AxisList[1].Title.LabelFont.Color:=IBUSCOLOR;
+  MachineChart.AxisList[1].Marks.LabelFont.Color:=IBUSCOLOR;
 
   Vcc1VoltageDisplay:=TdsSevenSegmentMultiDisplay.Create(grpLineVoltages);
   with Vcc1VoltageDisplay do
@@ -1331,6 +1347,8 @@ end;
 
 procedure TPowerbankMainForm.FormDestroy(Sender: TObject);
 begin
+  NewUSB.OnUSBDeviceChange:=nil;
+  NewUSB.Enabled:=False;
   NewUSB.Free;
   DUT.Free;
 end;
@@ -2015,12 +2033,19 @@ begin
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_ATTACHCC1) then
             enumname:='Attach: CC1'
           else
+          if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_DETACHCC2) then
+            enumname:='Detach: CC2'
+          else
+          if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_ATTACHCC2) then
+            enumname:='Attach: CC2';
+          (*
+          else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_CONN_CONNECT) then
             enumname:='Connect'
           else
           if (KM003C_event_header.EventData.EventCode=TKM003C_EVENT_CONN_DISCONNECT) then
             enumname:='Disconnect';
-
+          *)
           if (Length(enumname)>0) then
           begin
             AddMessage('Known event: '+enumname+'. Direction:'+TKM003C_DIRECTION[DIRIn]+'.');
@@ -2123,7 +2148,6 @@ begin
   if Assigned(Context) then Context.Destroy;
   Context:=nil;
 
-  if Assigned(NewKM003C) then NewKM003C.Free;
   NewKM003C:=nil;
 end;
 
@@ -2415,7 +2439,6 @@ begin
     if Assigned(NewKM003C) then
     begin
       DataTimer.Enabled:=False;
-      NewKM003C.Free;
       NewKM003C:=nil;
     end;
 
